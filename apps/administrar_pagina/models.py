@@ -1,10 +1,19 @@
 from django.db import models
+from django.core.validators import MaxValueValidator, MinValueValidator
 from apps.tiendas.models import Tienda
 
 
 class Banner(models.Model):
     titulo = models.CharField(max_length=120, verbose_name='Nombre del banner')
     imagen = models.ImageField(upload_to='banners/', verbose_name='Imagen')
+    recorte_x = models.FloatField(
+        default=50,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+    )
+    recorte_y = models.FloatField(
+        default=50,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+    )
     texto_alternativo = models.CharField(max_length=200, verbose_name='Texto alternativo')
     enlace = models.URLField(blank=True, verbose_name='Enlace (opcional)')
     orden = models.PositiveIntegerField(default=0, verbose_name='Orden de visualización')

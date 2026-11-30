@@ -4,7 +4,7 @@ from django.urls import reverse
 
 from apps.almacenes.models import Almacen
 from apps.tiendas.models import Tienda
-from .models import TiendaPagina
+from .models import Banner, TiendaPagina
 
 
 class TiendaPaginaTests(TestCase):
@@ -98,7 +98,32 @@ class TiendaPaginaTests(TestCase):
 
         self.assertEqual(banner_response.status_code, 200)
         self.assertContains(banner_response, 'modal-header')
+        self.assertContains(banner_response, 'data-banner-crop-editor')
+        self.assertContains(banner_response, 'name="recorte_x"')
+        self.assertContains(banner_response, 'name="recorte_y"')
         self.assertNotContains(banner_response, '<html')
         self.assertEqual(store_response.status_code, 200)
         self.assertContains(store_response, 'modal-header')
         self.assertNotContains(store_response, '<html')
+
+    def test_banner_crop_positions_render_as_valid_css_and_editor_values(self):
+        banner = Banner.objects.create(
+            titulo='Banner de encuadre',
+            imagen='banners/encuadre.jpg',
+            recorte_x=25.5,
+            recorte_y=72.25,
+            texto_alternativo='Banner de prueba',
+            publicado=True,
+        )
+
+        home_response = self.client.get(reverse('index'))
+        self.assertContains(home_response, 'object-position: 25.5% 72.25%;')
+
+        admin = User.objects.create_user(username='crop-admin', password='secret', is_staff=True)
+        self.client.force_login(admin)
+        edit_response = self.client.get(
+            reverse('administrar_pagina:editar_banner', args=[banner.pk]),
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertContains(edit_response, 'data-crop-x="25.5"')
+        self.assertContains(edit_response, 'data-crop-y="72.25"')

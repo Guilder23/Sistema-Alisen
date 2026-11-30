@@ -1,4 +1,4 @@
-{% load static %}
+{% load static l10n %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -28,7 +28,7 @@
                 <div class="home-carousel-track">
                     {% for banner in banners %}
                     <a class="home-carousel-slide{% if forloop.first %} is-active{% endif %}" href="{% if banner.enlace %}{{ banner.enlace }}{% else %}{% url 'tienda' %}{% endif %}" aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}"{% if not forloop.first %} inert{% endif %}>
-                        <img src="{{ banner.imagen.url }}" alt="{{ banner.texto_alternativo }}" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
+                        <img src="{{ banner.imagen.url }}" alt="{{ banner.texto_alternativo }}" style="object-position: {{ banner.recorte_x|unlocalize }}% {{ banner.recorte_y|unlocalize }}%;" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
                     </a>
                     {% empty %}
                     <a class="home-carousel-slide is-active" href="{% url 'tienda' %}" aria-hidden="false">

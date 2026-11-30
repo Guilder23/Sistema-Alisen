@@ -10,14 +10,19 @@ class BannerForm(forms.ModelForm):
     imagen = forms.ImageField(
         required=False,
         label='Imagen',
-        help_text='Usa una imagen panorámica para que se adapte al carrusel de inicio.',
+        help_text='Ajusta el encuadre para la proporción panorámica del carrusel de inicio.',
+        widget=forms.ClearableFileInput(attrs={
+            'class': 'form-control-file',
+            'accept': 'image/*',
+        }),
     )
-
     class Meta:
         model = Banner
-        fields = ['titulo', 'imagen', 'texto_alternativo', 'enlace', 'orden', 'publicado']
+        fields = ['titulo', 'imagen', 'recorte_x', 'recorte_y', 'texto_alternativo', 'enlace', 'orden', 'publicado']
         widgets = {
             'titulo': forms.TextInput(attrs={'class': 'form-control'}),
+            'recorte_x': forms.HiddenInput(),
+            'recorte_y': forms.HiddenInput(),
             'texto_alternativo': forms.TextInput(attrs={'class': 'form-control'}),
             'enlace': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://'}),
             'orden': forms.NumberInput(attrs={'class': 'form-control', 'min': '0'}),
