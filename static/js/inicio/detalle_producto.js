@@ -148,7 +148,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const showVideo = (src, index = totalGalleryItems) => {
         if (!galleryMainMedia) return;
         const sep = src.includes('?') ? '&' : '?';
-        galleryMainMedia.innerHTML = `<iframe src="${src}${sep}rel=0&autoplay=1&enablejsapi=1" style="width:100%; aspect-ratio:16/9; border:0; border-radius:12px;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy" title="Video del producto"></iframe>`;
+        galleryMainMedia.innerHTML = `<iframe src="${src}${sep}rel=0&autoplay=1" style="width:100%; aspect-ratio:16/9; border:0; border-radius:12px;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin" title="Video del producto"></iframe>`;
         updateGalleryCounter(index);
     };
 
