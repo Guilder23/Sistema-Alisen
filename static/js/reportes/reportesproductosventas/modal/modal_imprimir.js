@@ -120,7 +120,15 @@ function ejecutarImpresionProductos() {
                 .preview-paper { padding: 0 !important; box-shadow: none !important; }
                 table { width: 100%; border-collapse: collapse; font-size: 10px; }
                 th, td { border: 1px solid #999; padding: 4px 6px; }
-                th { background: #4e73df !important; color: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                #tablaVistaPreviaProductos thead th {
+                    background-color: #4e73df !important;
+                    color: #ffffff !important;
+                    -webkit-print-color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                }
+                @media print {
+                    #tablaVistaPreviaProductos thead { display: table-header-group; }
+                }
                 tr:nth-child(even) td { background: #f8f9fc; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
                 .header-reporte { border-bottom: 2px solid #333; padding-bottom: 8px; margin-bottom: 10px; }
                 .header-grid { display: grid; grid-template-columns: 1fr 2fr 1fr; align-items: center; gap: 8px; }

@@ -1,3 +1,4 @@
+import re
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
@@ -84,6 +85,16 @@ class ReporteVentasProductosTests(TestCase):
         response = self.client.get(reverse('reporte_ventas_productos'))
 
         self.assertEqual(response.status_code, 200)
+        column_indexes = re.findall(
+            r'class="custom-control-input columna-imprimir" id="[^"]+" value="(\d+)"',
+            response.content.decode(),
+        )
+        self.assertEqual(column_indexes, [str(index) for index in [0, 1, 2, *range(4, 14)]])
+        self.assertNotContains(response, 'id="colImpGenero"')
+        self.assertNotContains(response, 'id="colImpAcciones"')
+        self.assertContains(response, 'id="colImpDescuento" value="9" checked')
+        self.assertContains(response, 'id="colImpVentas" value="10" checked')
+        self.assertContains(response, 'id="colImpNumVentas" value="13" checked')
         self.assertEqual(response.context['total_precio_compra'], Decimal('160.00'))
         self.assertEqual(response.context['total_costo'], Decimal('160.00'))
         self.assertEqual(response.context['total_descuento'], Decimal('40.00'))
