@@ -133,6 +133,54 @@ document.addEventListener('DOMContentLoaded', () => {
     const galleryThumbs = document.getElementById('galleryThumbs');
     const galleryCounterBadge = document.getElementById('galleryCounterBadge');
     const totalGalleryItems = galleryThumbs ? galleryThumbs.querySelectorAll('.gallery-thumb-item').length : 1;
+    const thumbsRail = galleryThumbs?.closest('.gallery-thumbs-rail');
+    const scrollUpButton = thumbsRail?.querySelector('[data-gallery-scroll="up"]');
+    const scrollDownButton = thumbsRail?.querySelector('[data-gallery-scroll="down"]');
+    let pointerOffset = null;
+
+    const updatePointerScrollControls = () => {
+        if (!galleryThumbs || !thumbsRail) return;
+        const canScroll = thumbsRail.classList.contains('has-overflow') && pointerOffset !== null;
+        const canScrollUp = canScroll && galleryThumbs.scrollTop > 1;
+        const canScrollDown = canScroll
+            && galleryThumbs.scrollTop + galleryThumbs.clientHeight < galleryThumbs.scrollHeight - 1;
+        thumbsRail.classList.toggle('show-scroll-up', canScrollUp && pointerOffset <= 64);
+        thumbsRail.classList.toggle('show-scroll-down', canScrollDown && pointerOffset >= thumbsRail.clientHeight - 64);
+    };
+
+    const updateThumbScrollControls = () => {
+        if (!galleryThumbs || !thumbsRail) return;
+        const hasOverflow = window.matchMedia('(min-width: 1200px)').matches
+            && galleryThumbs.scrollHeight > galleryThumbs.clientHeight + 1;
+        thumbsRail.classList.toggle('has-overflow', hasOverflow);
+        if (scrollUpButton) {
+            scrollUpButton.disabled = !hasOverflow || galleryThumbs.scrollTop <= 1;
+        }
+        if (scrollDownButton) {
+            scrollDownButton.disabled = !hasOverflow
+                || galleryThumbs.scrollTop + galleryThumbs.clientHeight >= galleryThumbs.scrollHeight - 1;
+        }
+        updatePointerScrollControls();
+    };
+
+    thumbsRail?.addEventListener('pointermove', (event) => {
+        if (event.pointerType === 'touch') return;
+        pointerOffset = event.clientY - thumbsRail.getBoundingClientRect().top;
+        updatePointerScrollControls();
+    });
+    thumbsRail?.addEventListener('pointerleave', () => {
+        pointerOffset = null;
+        updatePointerScrollControls();
+    });
+    scrollUpButton?.addEventListener('click', () => {
+        galleryThumbs.scrollBy({ top: -Math.max(120, galleryThumbs.clientHeight * 0.75), behavior: 'smooth' });
+    });
+    scrollDownButton?.addEventListener('click', () => {
+        galleryThumbs.scrollBy({ top: Math.max(120, galleryThumbs.clientHeight * 0.75), behavior: 'smooth' });
+    });
+    galleryThumbs?.addEventListener('scroll', updateThumbScrollControls, { passive: true });
+    window.addEventListener('resize', updateThumbScrollControls);
+    updateThumbScrollControls();
 
     const updateGalleryCounter = (index) => {
         if (!galleryCounterBadge || !totalGalleryItems) return;
@@ -148,7 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const showVideo = (src, index = totalGalleryItems) => {
         if (!galleryMainMedia) return;
         const sep = src.includes('?') ? '&' : '?';
-        galleryMainMedia.innerHTML = `<iframe src="${src}${sep}rel=0&autoplay=1&enablejsapi=1" style="width:100%; aspect-ratio:16/9; border:0; border-radius:12px;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy" title="Video del producto"></iframe>`;
+        galleryMainMedia.innerHTML = `<iframe src="${src}${sep}rel=0&autoplay=1" style="width:100%; aspect-ratio:16/9; border:0; border-radius:12px;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin" title="Video del producto"></iframe>`;
         updateGalleryCounter(index);
     };
 
@@ -192,19 +240,18 @@ document.addEventListener('DOMContentLoaded', () => {
         if (img) img.style.transformOrigin = '50% 50%';
     };
 
-    // Mouse (PC)
-    wrap.addEventListener('mouseenter', (e) => {
-        if (e.pointerType === 'touch') return;
+    // En escritorio, el zoom se activa al hacer clic para evitar ampliaciones accidentales.
+    wrap.addEventListener('click', (e) => {
+        if (e.pointerType !== 'mouse' || !e.target.closest('.gallery-main-img')) return;
         const img = getImage();
         if (!img) return;
-        setOrigin(img, e.clientX, e.clientY);
-        wrap.classList.add('is-zoomed');
+        if (wrap.classList.contains('is-zoomed')) {
+            resetZoom();
+        } else {
+            setOrigin(img, e.clientX, e.clientY);
+            wrap.classList.add('is-zoomed');
+        }
     });
-    wrap.addEventListener('mousemove', (e) => {
-        const img = getImage();
-        if (img && wrap.classList.contains('is-zoomed')) setOrigin(img, e.clientX, e.clientY);
-    });
-    wrap.addEventListener('mouseleave', resetZoom);
 
     // Táctil (celular): tocar alterna el zoom y arrastrar mueve la imagen ampliada
     let moved = false;

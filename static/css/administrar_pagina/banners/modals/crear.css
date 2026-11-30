@@ -1,0 +1,77 @@
+#administrarPaginaModal .modal-header.bg-primary .modal-title {
+    color: #ffffff !important;
+}
+
+.banner-crop-editor {
+    margin-top: 0.75rem;
+}
+
+.banner-crop-stage {
+    position: relative;
+    width: 100%;
+    min-height: 180px;
+    max-height: 300px;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.5rem 0.5rem 0 0;
+    background: #e9eef5;
+    touch-action: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.banner-crop-stage.is-dragging {
+    cursor: grabbing;
+}
+
+.banner-crop-canvas {
+    display: none;
+    max-width: 100%;
+    max-height: 298px;
+    touch-action: none;
+    cursor: grab;
+}
+
+.banner-crop-stage.has-image .banner-crop-canvas {
+    display: block;
+}
+
+.banner-crop-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    color: #64748b;
+    font-size: 0.85rem;
+    pointer-events: none;
+}
+
+.banner-crop-placeholder i {
+    font-size: 1.5rem;
+}
+
+.banner-crop-stage.has-image .banner-crop-placeholder {
+    display: none;
+}
+
+.banner-crop-caption {
+    margin-top: 0.35rem;
+    color: #64748b;
+    font-size: 0.75rem;
+}
+
+.banner-crop-controls {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 0.6rem;
+    font-size: 0.82rem;
+}
+
+.banner-crop-controls .btn:disabled {
+    opacity: 0.55;
+}

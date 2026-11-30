@@ -1,5 +1,5 @@
 {% extends 'base/base.html' %}
-{% load static %}
+{% load static l10n %}
 
 {% block titulo %}Gestión de banners{% endblock %}
 
@@ -44,7 +44,7 @@
                 <tbody>
                     {% for banner in banners %}
                     <tr>
-                        <td><img src="{{ banner.imagen.url }}" alt="{{ banner.texto_alternativo }}" class="banner-miniatura"></td>
+                        <td><img src="{{ banner.imagen.url }}" alt="{{ banner.texto_alternativo }}" class="banner-miniatura" style="object-position: {{ banner.recorte_x|unlocalize }}% {{ banner.recorte_y|unlocalize }}%;"></td>
                         <td>{{ banner.titulo }}</td>
                         <td>{{ banner.orden }}</td>
                         <td>

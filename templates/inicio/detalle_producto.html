@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="{% static 'css/componentes/navbarprincipal.css' %}">
     <link rel="stylesheet" href="{% static 'css/componentes/footerprincipal.css' %}">
     <link rel="stylesheet" href="{% static 'css/inicio/index.css' %}">
-    <link rel="stylesheet" href="{% static 'css/inicio/detalle_producto.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'css/inicio/detalle_producto.css' %}?v=8">
     <link rel="icon" href="{% static 'img/logoAlmacen.png' %}" type="image/png">
 </head>
 <body class="detalle-page">
@@ -39,8 +39,8 @@
         <section class="detail-hero-card">
             <div class="row g-3 g-lg-4">
                 <!-- Columna Izquierda: Galería Multimedia -->
-                <div class="col-12 col-lg-7">
-                    <div class="product-gallery-modern">
+                <div class="col-12 col-lg-6 detail-gallery-column">
+                    <div class="product-gallery-modern{% if imagenes|length > 1 or video_youtube_embed %} has-gallery-thumbs{% endif %}">
                         <div class="gallery-main-container" id="galleryMainWrap">
                             {% if producto.en_oferta and producto.precio_unidad_oferta %}
                             <span class="badge-offer-pill-detail">
@@ -59,26 +59,34 @@
 
                         <!-- Miniaturas de la Galería -->
                         {% if imagenes|length > 1 or video_youtube_embed %}
-                        <div class="gallery-thumbs-modern" id="galleryThumbs">
-                            {% for img in imagenes %}
-                            <button type="button" class="gallery-thumb-item {% if img.es_principal %}active{% endif %}" data-type="image" data-src="{{ img.url }}" aria-label="Ver imagen {{ forloop.counter }}">
-                                <img src="{{ img.url }}" alt="{{ producto.nombre }}">
+                        <div class="gallery-thumbs-rail">
+                            <button type="button" class="gallery-scroll-btn" data-gallery-scroll="up" aria-label="Subir miniaturas" aria-controls="galleryThumbs">
+                                <i class="fas fa-chevron-up" aria-hidden="true"></i>
                             </button>
-                            {% endfor %}
+                            <div class="gallery-thumbs-modern" id="galleryThumbs">
+                                {% for img in imagenes %}
+                                <button type="button" class="gallery-thumb-item {% if img.es_principal %}active{% endif %}" data-type="image" data-src="{{ img.url }}" aria-label="Ver imagen {{ forloop.counter }}">
+                                    <img src="{{ img.url }}" alt="{{ producto.nombre }}">
+                                </button>
+                                {% endfor %}
 
-                            {% if video_youtube_embed %}
-                            <button type="button" class="gallery-thumb-item gallery-thumb-video{% if not imagenes %} active{% endif %}" data-type="video" data-src="{{ video_youtube_embed }}" aria-label="Ver video de demostración">
-                                <i class="fab fa-youtube"></i>
-                                <span>Video</span>
+                                {% if video_youtube_embed %}
+                                <button type="button" class="gallery-thumb-item gallery-thumb-video{% if not imagenes %} active{% endif %}" data-type="video" data-src="{{ video_youtube_embed }}" aria-label="Ver video de demostración">
+                                    <i class="fab fa-youtube"></i>
+                                    <span>Video</span>
+                                </button>
+                                {% endif %}
+                            </div>
+                            <button type="button" class="gallery-scroll-btn" data-gallery-scroll="down" aria-label="Bajar miniaturas" aria-controls="galleryThumbs">
+                                <i class="fas fa-chevron-down" aria-hidden="true"></i>
                             </button>
-                            {% endif %}
                         </div>
                         {% endif %}
                     </div>
                 </div>
 
                 <!-- Columna Derecha: Información y Acciones -->
-                <div class="col-12 col-lg-5">
+                <div class="col-12 col-lg-6 detail-info-column">
                     <div class="detail-info-pane">
                         <h1 class="detail-product-title">{{ producto.nombre }}</h1>
 
@@ -290,6 +298,6 @@
     <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
     <script src="{% static 'js/componentes/navbarprincipal.js' %}"></script>
-    <script src="{% static 'js/inicio/detalle_producto.js' %}"></script>
+    <script src="{% static 'js/inicio/detalle_producto.js' %}?v=4"></script>
 </body>
 </html>

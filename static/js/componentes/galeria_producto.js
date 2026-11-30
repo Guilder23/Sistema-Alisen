@@ -280,7 +280,7 @@
 
             if (videoWrap) {
                 if (data.video_youtube_embed) {
-                    videoWrap.innerHTML = `<iframe src="${data.video_youtube_embed}" allowfullscreen loading="lazy" title="Video del producto"></iframe>`;
+                    videoWrap.innerHTML = `<iframe src="${data.video_youtube_embed}" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin" title="Video del producto"></iframe>`;
                     videoWrap.style.display = 'block';
                 } else {
                     videoWrap.innerHTML = '';

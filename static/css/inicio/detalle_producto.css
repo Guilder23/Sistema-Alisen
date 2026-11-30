@@ -36,6 +36,26 @@
     width: 100%;
 }
 
+.product-gallery-modern.has-gallery-thumbs {
+    display: grid;
+    grid-template-columns: minmax(0, 420px) 64px;
+    align-items: start;
+    justify-content: start;
+    gap: 1.75rem;
+}
+
+@media (min-width: 1200px) {
+    .detail-gallery-column {
+        flex: 0 0 47%;
+        max-width: 47%;
+    }
+
+    .detail-info-column {
+        flex: 0 0 53%;
+        max-width: 53%;
+    }
+}
+
 .gallery-main-container {
     position: relative;
     background: #f8fafc;
@@ -45,9 +65,25 @@
     margin-bottom: 0.75rem;
     aspect-ratio: 1 / 1;
     width: 100%;
-    max-width: 560px;
+    max-width: 420px;
     margin-left: auto;
     margin-right: auto;
+}
+
+.product-gallery-modern.has-gallery-thumbs .gallery-main-container {
+    max-width: 420px;
+    margin-bottom: 0;
+}
+
+.gallery-thumbs-rail {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 64px;
+    height: 420px;
+    min-height: 0;
 }
 
 .gallery-main-media {
@@ -102,7 +138,86 @@
     gap: 8px;
 }
 
+.product-gallery-modern.has-gallery-thumbs .gallery-thumbs-modern {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    max-height: 420px;
+    overflow-y: auto;
+    padding: 2px;
+    scrollbar-width: none;
+}
+
+.gallery-thumbs-modern::-webkit-scrollbar {
+    display: none;
+}
+
+.gallery-scroll-btn {
+    display: none;
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    flex: 0 0 30px;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: var(--radio-full);
+    background: rgba(15, 23, 42, 0.58);
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.2);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    cursor: pointer;
+    transition: opacity 0.18s ease, visibility 0.18s ease, transform 0.18s ease;
+}
+
+.gallery-thumbs-rail.has-overflow .gallery-scroll-btn {
+    display: flex;
+}
+
+.gallery-scroll-btn[data-gallery-scroll="up"] {
+    top: 4px;
+    transform: translate(-50%, -4px);
+}
+
+.gallery-scroll-btn[data-gallery-scroll="down"] {
+    bottom: 4px;
+    transform: translate(-50%, 4px);
+}
+
+.gallery-thumbs-rail.show-scroll-up [data-gallery-scroll="up"],
+.gallery-thumbs-rail.show-scroll-down [data-gallery-scroll="down"] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
+}
+
+.gallery-scroll-btn:hover:not(:disabled) {
+    background: rgba(15, 23, 42, 0.82);
+}
+
+.gallery-scroll-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+@media (hover: none) {
+    .gallery-thumbs-rail.has-overflow .gallery-scroll-btn {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translate(-50%, 0);
+    }
+}
+
 .gallery-thumb-item {
+    flex: 0 0 60px;
     width: 60px;
     height: 60px;
     padding: 0;
@@ -402,7 +517,7 @@
    -------------------------------------------------------------------------- */
 @media (max-width: 768px) {
     .detail-hero-card {
-        padding: 1.25rem;
+        padding: 1rem;
         border-radius: var(--radio-lg);
     }
     .detail-product-title {
@@ -415,5 +530,51 @@
 
     .detail-cta-buttons .btn-detail-action {
         width: 100%;
+    }
+}
+
+@media (max-width: 1199.98px) {
+    .product-gallery-modern.has-gallery-thumbs {
+        display: block;
+    }
+
+    .gallery-thumbs-rail {
+        display: block;
+        width: 100%;
+        max-width: 420px;
+        height: auto;
+        margin: 0 auto;
+    }
+
+    .gallery-scroll-btn {
+        display: none !important;
+    }
+
+    .product-gallery-modern.has-gallery-thumbs .gallery-thumbs-modern {
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        flex: initial;
+        max-height: none;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 2px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x proximity;
+    }
+
+    .product-gallery-modern.has-gallery-thumbs .gallery-thumb-item {
+        flex: 0 0 60px;
+        scroll-snap-align: start;
+    }
+
+    .gallery-thumbs-modern::-webkit-scrollbar {
+        display: none;
+    }
+
+    .gallery-main-container {
+        margin-bottom: 0.75rem;
     }
 }
