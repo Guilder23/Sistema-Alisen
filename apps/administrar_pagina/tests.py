@@ -4,6 +4,7 @@ from django.urls import reverse
 
 from apps.almacenes.models import Almacen
 from apps.tiendas.models import Tienda
+from apps.usuarios.models import PerfilUsuario
 from .models import Banner, TiendaPagina
 
 
@@ -127,3 +128,26 @@ class TiendaPaginaTests(TestCase):
         )
         self.assertContains(edit_response, 'data-crop-x="25.5"')
         self.assertContains(edit_response, 'data-crop-y="72.25"')
+
+    def test_page_management_is_available_to_virtual_store_role_not_admin_menu(self):
+        admin = User.objects.create_user(username='page-admin', password='secret', is_staff=True)
+        self.client.force_login(admin)
+        admin_response = self.client.get(reverse('administrar_pagina:listar_banners'))
+        self.assertNotContains(admin_response, 'submenuAdministrarPagina')
+
+        virtual_store_user = User.objects.create_user(username='virtual-store', password='secret')
+        PerfilUsuario.objects.create(usuario=virtual_store_user, rol='tienda_online')
+        self.client.force_login(virtual_store_user)
+
+        banners_response = self.client.get(reverse('administrar_pagina:listar_banners'))
+        stores_response = self.client.get(reverse('administrar_pagina:listar_tiendas_pagina'))
+
+        self.assertEqual(banners_response.status_code, 200)
+        self.assertContains(banners_response, 'submenuAdministrarPagina')
+        self.assertEqual(stores_response.status_code, 200)
+
+        regular_store_user = User.objects.create_user(username='regular-store', password='secret')
+        PerfilUsuario.objects.create(usuario=regular_store_user, rol='tienda')
+        self.client.force_login(regular_store_user)
+        denied_response = self.client.get(reverse('administrar_pagina:listar_banners'))
+        self.assertEqual(denied_response.status_code, 302)

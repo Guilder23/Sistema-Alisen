@@ -10,11 +10,14 @@ from .forms import BannerForm, TiendaPaginaForm
 from .models import Banner, TiendaPagina
 
 
-def es_administrador(user):
-    return user.is_authenticated and (user.is_staff or user.is_superuser)
+def puede_administrar_pagina(user):
+    if not user.is_authenticated:
+        return False
+    perfil = getattr(user, 'perfil', None)
+    return user.is_staff or user.is_superuser or getattr(perfil, 'rol', '') == 'tienda_online'
 
 
-administrador_requerido = user_passes_test(es_administrador)
+pagina_requerida = user_passes_test(puede_administrar_pagina)
 
 
 def respuesta_modal(request, template, context, success_url=None):
@@ -27,14 +30,14 @@ def respuesta_modal(request, template, context, success_url=None):
 
 
 @login_required
-@administrador_requerido
+@pagina_requerida
 def listar_banners(request):
     banners = Banner.objects.all()
     return render(request, 'administrar_pagina/banners/banners.html', {'banners': banners})
 
 
 @login_required
-@administrador_requerido
+@pagina_requerida
 def crear_banner(request):
     form = BannerForm(request.POST or None, request.FILES or None)
     if request.method == 'POST' and form.is_valid():
@@ -50,14 +53,14 @@ def crear_banner(request):
 
 
 @login_required
-@administrador_requerido
+@pagina_requerida
 def ver_banner(request, pk):
     banner = get_object_or_404(Banner, pk=pk)
     return render(request, 'administrar_pagina/banners/modals/ver.html', {'banner': banner})
 
 
 @login_required
-@administrador_requerido
+@pagina_requerida
 def editar_banner(request, pk):
     banner = get_object_or_404(Banner, pk=pk)
     imagen_anterior = banner.imagen.name
@@ -78,7 +81,7 @@ def editar_banner(request, pk):
 
 
 @login_required
-@administrador_requerido
+@pagina_requerida
 def eliminar_banner(request, pk):
     banner = get_object_or_404(Banner, pk=pk)
     if request.method == 'POST':
@@ -94,7 +97,7 @@ def eliminar_banner(request, pk):
 
 
 @login_required
-@administrador_requerido
+@pagina_requerida
 @require_POST
 def cambiar_publicacion(request, pk):
     banner = get_object_or_404(Banner, pk=pk)
@@ -129,14 +132,14 @@ def contexto_form_tienda(form, **extra):
 
 
 @login_required
-@administrador_requerido
+@pagina_requerida
 def listar_tiendas_pagina(request):
     tiendas_pagina = TiendaPagina.objects.select_related('tienda').all()
     return render(request, 'administrar_pagina/tiendas/tiendas.html', {'tiendas_pagina': tiendas_pagina})
 
 
 @login_required
-@administrador_requerido
+@pagina_requerida
 def crear_tienda_pagina(request):
     form = TiendaPaginaForm(request.POST or None, request.FILES or None)
     if request.method == 'POST' and form.is_valid():
@@ -158,7 +161,7 @@ def crear_tienda_pagina(request):
 
 
 @login_required
-@administrador_requerido
+@pagina_requerida
 def ver_tienda_pagina(request, pk):
     tienda_pagina = get_object_or_404(
         TiendaPagina.objects.select_related('tienda'),
@@ -168,7 +171,7 @@ def ver_tienda_pagina(request, pk):
 
 
 @login_required
-@administrador_requerido
+@pagina_requerida
 def editar_tienda_pagina(request, pk):
     tienda_pagina = get_object_or_404(TiendaPagina.objects.select_related('tienda'), pk=pk)
     imagen_anterior = tienda_pagina.imagen.name if tienda_pagina.imagen else None
@@ -195,7 +198,7 @@ def editar_tienda_pagina(request, pk):
 
 
 @login_required
-@administrador_requerido
+@pagina_requerida
 def eliminar_tienda_pagina(request, pk):
     tienda_pagina = get_object_or_404(TiendaPagina.objects.select_related('tienda'), pk=pk)
     if request.method == 'POST':
@@ -216,7 +219,7 @@ def eliminar_tienda_pagina(request, pk):
 
 
 @login_required
-@administrador_requerido
+@pagina_requerida
 @require_POST
 def cambiar_publicacion_tienda(request, pk):
     tienda_pagina = get_object_or_404(TiendaPagina.objects.select_related('tienda'), pk=pk)

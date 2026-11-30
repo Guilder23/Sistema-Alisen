@@ -238,12 +238,10 @@
             </li>
             {% endif %}
 
-            <!-- SECCIÓN: ADMINISTRACIÓN - Solo staff y admin -->
-            {% if user.is_staff or user.is_superuser %}
+            {% if user.perfil.rol == 'tienda_online' %}
             <li class="sidebar-section">
-                <span class="sidebar-section-title">ADMINISTRACIÓN</span>
+                <span class="sidebar-section-title">TIENDA VIRTUAL</span>
             </li>
-
             <li class="sidebar-item sidebar-item-with-submenu">
                 <a
                     href="{% url 'administrar_pagina:listar_banners' %}"
@@ -268,6 +266,13 @@
                         </a>
                     </li>
                 </ul>
+            </li>
+            {% endif %}
+
+            <!-- SECCIÓN: ADMINISTRACIÓN - Solo staff y admin -->
+            {% if user.is_staff or user.is_superuser %}
+            <li class="sidebar-section">
+                <span class="sidebar-section-title">ADMINISTRACIÓN</span>
             </li>
 
             <!-- Usuarios - Solo Administradores -->
