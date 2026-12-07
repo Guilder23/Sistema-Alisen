@@ -100,3 +100,65 @@ class ReporteVentasProductosTests(TestCase):
         self.assertEqual(response.context['total_descuento'], Decimal('40.00'))
         self.assertEqual(response.context['total_ventas_monto'], Decimal('440.00'))
         self.assertEqual(response.context['total_utilidad'], Decimal('280.00'))
+
+
+class ReporteVentasImpresionTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(username='admin', password='123456')
+        self.ubicacion = PerfilUsuario.objects.create(
+            usuario=self.user,
+            rol='administrador',
+            nombre_ubicacion='Sede Central',
+        )
+        for index in range(1, 12):
+            Venta.objects.create(
+                codigo=f'VENTA-{index:03d}',
+                ubicacion=self.ubicacion,
+                cliente=f'Cliente {index}',
+                vendedor=self.user,
+                estado='completada',
+                metodo_pago='efectivo',
+                total=Decimal('100.00'),
+            )
+        Venta.objects.create(
+            codigo='VENTA-012',
+            ubicacion=self.ubicacion,
+            cliente='Cliente QR',
+            vendedor=self.user,
+            estado='completada',
+            metodo_pago='qr',
+            total=Decimal('100.00'),
+        )
+        Venta.objects.create(
+            codigo='VENTA-013',
+            ubicacion=self.ubicacion,
+            cliente='Cliente pendiente',
+            vendedor=self.user,
+            estado='pendiente',
+            metodo_pago='efectivo',
+            total=Decimal('100.00'),
+        )
+        self.client.force_login(self.user)
+
+    def test_impresion_incluye_todas_las_ventas_coincidentes_con_los_filtros(self):
+        response = self.client.get(
+            reverse('reporte_ventas_impresion'),
+            {'estado': 'completada', 'metodo_pago': 'efectivo', 'ordenar': 'codigo'},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content.decode().count('class="codigo-venta"'), 11)
+        self.assertContains(response, 'VENTA-011')
+        self.assertNotContains(response, 'VENTA-012')
+        self.assertNotContains(response, 'VENTA-013')
+
+    def test_reporte_en_pantalla_conserva_paginacion_y_aplica_metodo_de_pago(self):
+        response = self.client.get(
+            reverse('reporte_ventas'),
+            {'estado': 'completada', 'metodo_pago': 'efectivo'},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['ventas'].paginator.count, 11)
+        self.assertEqual(len(response.context['ventas']), 10)
+        self.assertContains(response, 'Reporte de Ventas por Cliente')
