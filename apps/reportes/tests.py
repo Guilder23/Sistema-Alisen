@@ -5,7 +5,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from apps.productos.models import Categoria, Producto
+from apps.productos.models import Categoria, Contenedor, Producto, ProductoContenedor
 from apps.usuarios.models import PerfilUsuario
 from apps.ventas.models import DetalleVenta, Venta
 
@@ -100,6 +100,89 @@ class ReporteVentasProductosTests(TestCase):
         self.assertEqual(response.context['total_descuento'], Decimal('40.00'))
         self.assertEqual(response.context['total_ventas_monto'], Decimal('440.00'))
         self.assertEqual(response.context['total_utilidad'], Decimal('280.00'))
+
+    def test_impresion_incluye_todos_los_productos_filtrados_fuera_de_la_pagina(self):
+        for index in range(3, 12):
+            producto = Producto.objects.create(
+                codigo=f'P-{index:03d}',
+                nombre=f'Producto {index}',
+                categoria=self.categoria,
+                precio_compra=Decimal('10.00'),
+                precio_unidad=Decimal('20.00'),
+                activo=True,
+                publicado=True,
+            )
+            DetalleVenta.objects.create(
+                venta=self.venta_1,
+                producto=producto,
+                cantidad=1,
+                cantidad_cajas=0,
+                precio_unitario=Decimal('20.00'),
+                subtotal=Decimal('20.00'),
+                descuento=Decimal('0.00'),
+                modalidad='unidad',
+            )
+
+        self.client.force_login(self.user)
+        params = {'categoria': str(self.categoria.id)}
+        response_impresion = self.client.get(
+            reverse('reporte_ventas_productos'),
+            {**params, 'imprimir': '1'},
+        )
+        response_pagina = self.client.get(
+            reverse('reporte_ventas_productos'),
+            {**params, 'page': '2'},
+        )
+
+        self.assertEqual(response_impresion.status_code, 200)
+        self.assertEqual(response_impresion.context['total_productos'], 11)
+        self.assertEqual(response_impresion.content.decode().count('class="codigo-producto"'), 11)
+        self.assertEqual(len(response_pagina.context['items_reporte']), 1)
+
+
+class ReporteContenedoresImpresionTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(username='admin', password='123456')
+        self.categoria = Categoria.objects.create(nombre='Ropa', creado_por=self.user)
+        self.contenedor = Contenedor.objects.create(
+            nombre='Contenedor principal',
+            proveedor='Proveedor',
+            creado_por=self.user,
+        )
+        for index in range(1, 12):
+            producto = Producto.objects.create(
+                codigo=f'C-{index:03d}',
+                nombre=f'Producto {index}',
+                categoria=self.categoria,
+                activo=True,
+                publicado=True,
+                creado_por=self.user,
+            )
+            ProductoContenedor.objects.create(
+                producto=producto,
+                contenedor=self.contenedor,
+                cantidad=index,
+                cantidad_recibida=index,
+                creado_por=self.user,
+            )
+        self.client.force_login(self.user)
+
+    def test_impresion_incluye_todos_los_registros_contenedor_filtrados(self):
+        response = self.client.get(
+            reverse('reporte_contenedores'),
+            {'imprimir': '1', 'buscar': 'Producto'},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['total_items'], 11)
+        self.assertEqual(response.content.decode().count('class="codigo-badge"'), 11)
+        self.assertContains(response, 'C-011')
+
+    def test_reporte_contenedores_mantiene_paginacion_normal(self):
+        response = self.client.get(reverse('reporte_contenedores'), {'page': '2'})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.context['items_reporte']), 1)
 
 
 class ReporteVentasImpresionTests(TestCase):

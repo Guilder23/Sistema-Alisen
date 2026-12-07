@@ -44,48 +44,78 @@ function actualizarCheckboxTodasImprimir() {
 }
 
 function inicializarVistaPrevia() {
-    // 1. Clonar la tabla original
-    const tablaOriginal = document.getElementById('tablaContenedores');
     const contenedorPreview = document.querySelector('.preview-paper .table-responsive');
-    
-    if (!tablaOriginal || !contenedorPreview) return;
-    
-    // Limpiar contenedor previo
+    const botonImprimir = document.getElementById('btnImprimirContenedores');
+    if (!contenedorPreview || !botonImprimir) return;
+
     contenedorPreview.innerHTML = '';
-    
-    // Clonar tabla
-    const tablaClonada = tablaOriginal.cloneNode(true);
-    tablaClonada.id = 'tablaImpresion';
-    
-    // Remover clases de Bootstrap y atributos inline de ancho
-    tablaClonada.classList.remove('table-hover', 'mb-0'); 
-    tablaClonada.classList.add('table-sm', 'table-bordered');
-    tablaClonada.style.width = '100%';
-    
-    // Remover estilos de ancho inline para permitir un auto-layout adaptativo
-    const elementosConEstilo = tablaClonada.querySelectorAll('[style="width: 4%"], [style*="width:"]');
-    elementosConEstilo.forEach(el => {
-        el.style.width = ''; // Limpiar anchos inline
-    });
-    
-    // Ajustar imágenes para impresión
-    const imagenes = tablaClonada.querySelectorAll('img');
-    imagenes.forEach(img => {
-        img.style.maxWidth = '25px';
-        img.style.height = 'auto';
-        img.className = 'img-thumbnail border-0 bg-transparent p-0';
-    });
-    
-    // Eliminar contenido innecesario para impresión (ej: botones, divs vacíos)
-    const elementosOcultos = tablaClonada.querySelectorAll('.btn, .fa, .fas, .far');
-    elementosOcultos.forEach(el => el.remove());
-    
-    // Insertar en el contenedor
-    contenedorPreview.appendChild(tablaClonada);
-    
-    // 2. Aplicar visibilidad inicial según checkboxes e inyectar estilo de página
-    actualizarVistaPrevia();
-    actualizarOrientacionPagina();
+    botonImprimir.disabled = true;
+    window.contenedoresImpresionCargada = false;
+    mostrarEstadoCargaContenedores('Cargando todos los registros filtrados...', 'info');
+
+    const requestId = (window.contenedoresImpresionRequestId || 0) + 1;
+    window.contenedoresImpresionRequestId = requestId;
+    const url = new URL(window.location.href);
+    url.searchParams.set('imprimir', '1');
+    url.searchParams.delete('page');
+
+    fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(respuesta => {
+            if (!respuesta.ok || respuesta.redirected) {
+                throw new Error(`Solicitud de impresión fallida (${respuesta.status}).`);
+            }
+            return respuesta.text();
+        })
+        .then(html => {
+            if (requestId !== window.contenedoresImpresionRequestId) return;
+            const documento = new DOMParser().parseFromString(html, 'text/html');
+            const tablaCompleta = documento.getElementById('tablaContenedores');
+            if (!tablaCompleta) {
+                throw new Error('No se encontró la tabla completa del reporte.');
+            }
+
+            const tablaClonada = tablaCompleta.cloneNode(true);
+            tablaClonada.id = 'tablaImpresion';
+
+            // Ajustar estilos para impresión.
+            tablaClonada.classList.remove('table-hover', 'mb-0');
+            tablaClonada.classList.add('table-sm', 'table-bordered');
+            tablaClonada.style.width = '100%';
+
+            tablaClonada.querySelectorAll('[style*="width:"]').forEach(el => {
+                el.style.width = '';
+            });
+
+            tablaClonada.querySelectorAll('img').forEach(img => {
+                img.style.maxWidth = '25px';
+                img.style.height = 'auto';
+                img.className = 'img-thumbnail border-0 bg-transparent p-0';
+            });
+
+            tablaClonada.querySelectorAll('.btn, .fa, .fas, .far').forEach(el => el.remove());
+            contenedorPreview.appendChild(tablaClonada);
+            actualizarVistaPrevia();
+            actualizarOrientacionPagina();
+            window.contenedoresImpresionCargada = true;
+            botonImprimir.disabled = false;
+            mostrarEstadoCargaContenedores('', 'info');
+        })
+        .catch(error => {
+            if (requestId !== window.contenedoresImpresionRequestId) return;
+            console.error('Error al cargar todos los registros de contenedores:', error);
+            mostrarEstadoCargaContenedores(
+                'No se pudieron cargar todos los registros. Cierre y vuelva a abrir la vista previa para intentarlo de nuevo.',
+                'danger'
+            );
+        });
+}
+
+function mostrarEstadoCargaContenedores(mensaje, tipo) {
+    const estado = document.getElementById('mensajeCargaImpresionContenedores');
+    if (!estado) return;
+
+    estado.textContent = mensaje;
+    estado.className = `alert alert-${tipo}${mensaje ? '' : ' d-none'}`;
 }
 
 // Variables globales para la orientación (por si no existen)
@@ -221,5 +251,6 @@ function actualizarOrientacionPagina(numColumnas = null) {
 }
 
 function ejecutarImpresion() {
+    if (!window.contenedoresImpresionCargada) return;
     window.print();
 }

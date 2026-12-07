@@ -563,16 +563,19 @@ def reporte_contenedores(request):
         bool(stock_minimo),
     ])
     
-    # Configurar paginación (10 items por página)
-    paginator = Paginator(items_reporte, 10)
-    page = request.GET.get('page', 1)
-    
-    try:
-        items_paginados = paginator.page(page)
-    except PageNotAnInteger:
-        items_paginados = paginator.page(1)
-    except EmptyPage:
-        items_paginados = paginator.page(paginator.num_pages)
+    if request.GET.get('imprimir') == '1':
+        items_paginados = items_reporte
+    else:
+        # Configurar paginación (10 items por página)
+        paginator = Paginator(items_reporte, 10)
+        page = request.GET.get('page', 1)
+
+        try:
+            items_paginados = paginator.page(page)
+        except PageNotAnInteger:
+            items_paginados = paginator.page(1)
+        except EmptyPage:
+            items_paginados = paginator.page(paginator.num_pages)
 
     query_params = request.GET.copy()
     query_params.pop('page', None)
@@ -775,15 +778,18 @@ def reporte_ventas_productos(request):
         bool(ventas_minimas),
     ])
 
-    paginator = Paginator(items_reporte, 10)
-    page = request.GET.get('page', 1)
+    if request.GET.get('imprimir') == '1':
+        items_paginados = items_reporte
+    else:
+        paginator = Paginator(items_reporte, 10)
+        page = request.GET.get('page', 1)
 
-    try:
-        items_paginados = paginator.page(page)
-    except PageNotAnInteger:
-        items_paginados = paginator.page(1)
-    except EmptyPage:
-        items_paginados = paginator.page(paginator.num_pages)
+        try:
+            items_paginados = paginator.page(page)
+        except PageNotAnInteger:
+            items_paginados = paginator.page(1)
+        except EmptyPage:
+            items_paginados = paginator.page(paginator.num_pages)
 
     query_params = request.GET.copy()
     query_params.pop('page', None)

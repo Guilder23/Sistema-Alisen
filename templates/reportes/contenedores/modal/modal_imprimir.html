@@ -83,7 +83,7 @@
                             <button class="btn btn-outline-primary btn-block mb-2" id="btnCambiarOrientacion">
                                 <i class="fas fa-sync-alt mr-2"></i><span>Cambiar Orientación</span>
                             </button>
-                            <button class="btn btn-primary btn-block btn-imprimir-modal" onclick="ejecutarImpresion()">
+                            <button id="btnImprimirContenedores" class="btn btn-primary btn-block btn-imprimir-modal" onclick="ejecutarImpresion()" disabled>
                                 <i class="fas fa-print mr-2"></i>Imprimir Reporte
                             </button>
                             <button class="btn btn-secondary btn-block mt-2" data-dismiss="modal">
@@ -117,6 +117,7 @@
                                 </div>
                             </div>
 
+                            <div id="mensajeCargaImpresionContenedores" class="alert alert-info d-none" role="status"></div>
                             <!-- Tabla de Vista Previa -->
                             <div class="table-responsive preview-table-wrapper">
                                 <table class="table table-bordered table-sm table-hover text-dark" id="tablaVistaPrevia">

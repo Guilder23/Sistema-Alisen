@@ -210,6 +210,10 @@
     max-height: 220px;
 }
 
+#submenuReportes.open {
+    max-height: 360px;
+}
+
 .sidebar-submenu-item {
     margin: 0.1rem 0;
 }
