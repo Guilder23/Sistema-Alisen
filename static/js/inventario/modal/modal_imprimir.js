@@ -10,12 +10,15 @@ document.addEventListener('DOMContentLoaded', function() {
         0: document.getElementById('colImpFoto'),
         1: document.getElementById('colImpCodigo'),
         2: document.getElementById('colImpProducto'),
-        3: document.getElementById('colImpCategoria'),
+        3: document.getElementById('colImpDescripcion'),
         4: document.getElementById('colImpRol'),
         5: document.getElementById('colImpNombreRol'),
         6: document.getElementById('colImpStock'),
-        7: document.getElementById('colImpEstado'),
-        8: document.getElementById('colImpActualizado')
+        7: document.getElementById('colImpPrecioCompra'),
+        8: document.getElementById('colImpPrecioVenta'),
+        9: document.getElementById('colImpValorCompra'),
+        10: document.getElementById('colImpValorVenta'),
+        11: document.getElementById('colImpActualizado')
     };
 
     // Configuración
@@ -25,6 +28,7 @@ document.addEventListener('DOMContentLoaded', function() {
         mostrarFecha: true,
         filasPorPagina: 25 // Aprox para A4
     };
+    let solicitudVistaPrevia = 0;
 
     // ==========================================
     // 1. Inicialización
@@ -103,24 +107,13 @@ document.addEventListener('DOMContentLoaded', function() {
     // ==========================================
 
     function cargarVistaPrevia() {
-        // Detectar tabla activa (Normal vs Avanzada)
         const wrapperNormal = document.getElementById('tabla-normal');
         const wrapperAvanzada = document.getElementById('tabla-avanzada');
-        
-        let tablaFuente = null;
-        let esVistaNormal = false;
+        const esVistaNormal = wrapperNormal && wrapperNormal.classList.contains('tabla-visible');
+        const vistaDisponible = esVistaNormal || (wrapperAvanzada && wrapperAvanzada.classList.contains('tabla-visible'));
 
-        if (wrapperNormal && wrapperNormal.classList.contains('tabla-visible')) {
-            tablaFuente = document.getElementById('tablaInventarioNormal');
-            esVistaNormal = true;
-        } else if (wrapperAvanzada && wrapperAvanzada.classList.contains('tabla-visible')) {
-            tablaFuente = document.getElementById('tablaInventarioAvanzado');
-            esVistaNormal = false;
-        }
-
-        // Si no se encuentra la tabla de origen o destino
-        if (!tablaFuente) {
-             console.error('No se encontró la tabla de origen activa');
+        if (!vistaDisponible) {
+             console.error('No se encontró la tabla de inventario activa');
              return;
         }
         if (!tablaVistaPrevia) {
@@ -128,57 +121,117 @@ document.addEventListener('DOMContentLoaded', function() {
              return;
         }
 
-        // Limpiar tabla destino
+        manejarModoVista(esVistaNormal);
+        mostrarMensajeVistaPrevia('Cargando todos los registros del filtro...');
+        if (btnImprimir) {
+             btnImprimir.disabled = true;
+        }
+
+        const solicitudActual = ++solicitudVistaPrevia;
+        const parametros = new URLSearchParams(window.location.search);
+        parametros.delete('page');
+        parametros.set('imprimir_todos', '1');
+        parametros.set('vista_tipo', esVistaNormal ? 'normal' : 'avanzada');
+
+        fetch(`${window.location.pathname}?${parametros.toString()}`, {
+             credentials: 'same-origin'
+        })
+             .then(response => {
+                 if (!response.ok) {
+                     throw new Error(`La solicitud de impresión respondió ${response.status}`);
+                 }
+                 return response.text();
+             })
+             .then(html => {
+                 if (solicitudActual !== solicitudVistaPrevia) {
+                     return;
+                 }
+
+                 const documentoImpresion = new DOMParser().parseFromString(html, 'text/html');
+                 const selectorTabla = esVistaNormal ? 'tablaInventarioNormal' : 'tablaInventarioAvanzado';
+                 const tablaFuente = documentoImpresion.getElementById(selectorTabla);
+                 if (!tablaFuente) {
+                     throw new Error('La respuesta no contiene la tabla completa para imprimir');
+                 }
+
+                 copiarTablaEnVistaPrevia(tablaFuente, esVistaNormal);
+                 if (btnImprimir) {
+                     btnImprimir.disabled = false;
+                 }
+             })
+             .catch(error => {
+                 if (solicitudActual !== solicitudVistaPrevia) {
+                     return;
+                 }
+                 console.error('No se pudieron cargar todos los registros para imprimir:', error);
+                 mostrarMensajeVistaPrevia('No se pudieron cargar todos los registros. Cierre e intente imprimir nuevamente.');
+             });
+    }
+
+    function copiarTablaEnVistaPrevia(tablaFuente, esVistaNormal) {
         const theadDest = tablaVistaPrevia.querySelector('thead');
         const tbodyDest = tablaVistaPrevia.querySelector('tbody');
-        if(theadDest) theadDest.innerHTML = '';
-        if(tbodyDest) tbodyDest.innerHTML = '';
+        const tfootDest = tablaVistaPrevia.querySelector('tfoot');
+        theadDest.innerHTML = '';
+        tbodyDest.innerHTML = '';
+        tfootDest.innerHTML = '';
 
-        // Configurar UI según el tipo de vista
-        manejarModoVista(esVistaNormal);
-
-        // Copiar Encabezado
         const theadOrig = tablaFuente.querySelector('thead');
-        if (theadOrig && theadDest) {
-            // Clonar todas las filas del header (soporte para rowspan/colspan)
+        if (theadOrig) {
             Array.from(theadOrig.rows).forEach(row => {
-               theadDest.appendChild(row.cloneNode(true)); 
+                 theadDest.appendChild(row.cloneNode(true));
             });
         }
 
-        // Copiar Cuerpo
-        // Tomamos todas las filas del <tbody>
         const filas = Array.from(tablaFuente.querySelectorAll('tbody tr'));
-        
         filas.forEach(filaOriginal => {
-            // No copiar filas colapsables ocultas (detalles)
             if (filaOriginal.classList.contains('collapse') && !filaOriginal.classList.contains('show')) {
                 return;
             }
-            if(tbodyDest) {
-                const nuevaFila = filaOriginal.cloneNode(true);
-                // Limpiar botones de acción o elementos no imprimibles de la fila clonada si existen
-                const botonesDetalle = nuevaFila.querySelectorAll('.btn, .ubicaciones-detalle-btn');
-                botonesDetalle.forEach(btn => btn.remove());
-                
-                tbodyDest.appendChild(nuevaFila);
-            }
+             const nuevaFila = filaOriginal.cloneNode(true);
+             const botonesDetalle = nuevaFila.querySelectorAll('.btn, .ubicaciones-detalle-btn');
+             botonesDetalle.forEach(btn => btn.remove());
+             tbodyDest.appendChild(nuevaFila);
         });
 
-        // Actualizar Info General
-        const contador = document.getElementById('totalFilasImp');
-        if(contador && tbodyDest) contador.textContent = tbodyDest.rows.length;
-        
-        const fechaEl = document.getElementById('fechaImpresion');
-        if(fechaEl) fechaEl.textContent = new Date().toLocaleDateString();
+        const tfootOrig = tablaFuente.querySelector('tfoot');
+        if (tfootOrig) {
+            Array.from(tfootOrig.rows).forEach(row => {
+                tfootDest.appendChild(row.cloneNode(true));
+            });
+        }
 
-        // Aplicar visibilidad de columnas (Solo Vista Normal)
+        const contador = document.getElementById('totalFilasImp');
+        if (contador) {
+             contador.textContent = tablaVistaPrevia.querySelectorAll('tbody tr:not(.collapse)').length;
+        }
+
+        const fechaEl = document.getElementById('fechaImpresion');
+        if (fechaEl) {
+             fechaEl.textContent = new Date().toLocaleDateString();
+        }
+
         if (esVistaNormal) {
             actualizarVisibilidadColumnas();
         } else {
-            // En Vista Avanzada, asegurar que todo sea visible
             Array.from(tablaVistaPrevia.querySelectorAll('th, td')).forEach(celda => celda.style.display = '');
         }
+    }
+
+    function mostrarMensajeVistaPrevia(mensaje) {
+        const thead = tablaVistaPrevia.querySelector('thead');
+        const tbody = tablaVistaPrevia.querySelector('tbody');
+        const tfoot = tablaVistaPrevia.querySelector('tfoot');
+        thead.innerHTML = '';
+        tbody.innerHTML = '';
+        tfoot.innerHTML = '';
+
+        const fila = document.createElement('tr');
+        const celda = document.createElement('td');
+        celda.className = 'text-center py-4';
+        celda.textContent = mensaje;
+        fila.appendChild(celda);
+        tbody.appendChild(fila);
     }
 
     function manejarModoVista(esVistaNormal) {
@@ -211,7 +264,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function actualizarVisibilidadColumnas() {
         const headerRow = tablaVistaPrevia.querySelector('thead tr');
-        const bodyRows = tablaVistaPrevia.querySelectorAll('tbody tr');
+        const bodyRows = tablaVistaPrevia.querySelectorAll('tbody tr, tfoot tr');
 
         if(!headerRow) return;
 

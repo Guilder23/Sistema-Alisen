@@ -4,6 +4,7 @@
 
 document.addEventListener('DOMContentLoaded', function() {
     const sidebar = document.getElementById('sidebar');
+    const sidebarNav = sidebar ? sidebar.querySelector('.sidebar-nav') : null;
     const sidebarCollapseBtn = document.getElementById('sidebarCollapseBtn');
     const sidebarToggle = document.getElementById('sidebarToggle');
     const sidebarOverlay = document.getElementById('sidebarOverlay');
@@ -12,6 +13,17 @@ document.addEventListener('DOMContentLoaded', function() {
     // Verificar que los elementos existan
     if (!sidebar || !sidebarOverlay) {
         return;
+    }
+
+    if (sidebarNav) {
+        const savedScrollPosition = sessionStorage.getItem('sidebarScrollPosition');
+        if (savedScrollPosition !== null) {
+            sidebarNav.scrollTop = Number(savedScrollPosition);
+        }
+
+        window.addEventListener('pagehide', function() {
+            sessionStorage.setItem('sidebarScrollPosition', String(sidebarNav.scrollTop));
+        });
     }
 
     // IMPORTANTE: Limpiar estado en móvil PRIMERO, antes de cualquier otra lógica

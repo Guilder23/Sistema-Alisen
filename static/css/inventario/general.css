@@ -181,6 +181,7 @@
 /* ===== TABLA SIMPLIFICADA ===== */
 .tabla-simplificada {
     font-size: 0.95rem;
+    min-width: 1280px;
 }
 
 .tabla-simplificada thead {
@@ -353,6 +354,7 @@
 
 .inventario-general-table {
     font-size: 0.9rem;
+    min-width: 1550px;
 }
 
 .inventario-general-table th {
@@ -367,6 +369,15 @@
 .inventario-general-table td {
     vertical-align: middle;
     padding: 0.6rem 0.5rem;
+}
+
+.tabla-simplificada tfoot td,
+.inventario-general-table tfoot td {
+    background: #e9ecef;
+    border-top: 2px solid #adb5bd;
+    color: #212529;
+    font-weight: 700;
+    white-space: nowrap;
 }
 
 .inventario-general-table tbody tr.fila-estado-normal td {

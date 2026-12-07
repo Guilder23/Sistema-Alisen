@@ -1,8 +1,7 @@
 let orientacionActual = 'landscape';
 
 $('#modalImprimir').on('shown.bs.modal', function() {
-    generarVistaPreviaTablaProductos();
-    aplicarOrientacionProductos();
+    cargarTablaCompletaProductos();
 });
 
 document.querySelectorAll('.columna-imprimir').forEach(cb => {
@@ -34,8 +33,61 @@ function aplicarOrientacionProductos() {
     }
 }
 
+function cargarTablaCompletaProductos() {
+    const botonImprimir = document.getElementById('btnImprimirProductos');
+    window.tablaProductosVentasParaImpresion = null;
+    window.productosImpresionCargada = false;
+    const requestId = (window.productosImpresionRequestId || 0) + 1;
+    window.productosImpresionRequestId = requestId;
+    if (botonImprimir) botonImprimir.disabled = true;
+    mostrarEstadoCargaProductos('Cargando todos los productos filtrados...', 'info');
+
+    const url = new URL(window.location.href);
+    url.searchParams.set('imprimir', '1');
+    url.searchParams.delete('page');
+
+    fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(respuesta => {
+            if (!respuesta.ok || respuesta.redirected) {
+                throw new Error(`Solicitud de impresión fallida (${respuesta.status}).`);
+            }
+            return respuesta.text();
+        })
+        .then(html => {
+            if (requestId !== window.productosImpresionRequestId) return;
+            const documento = new DOMParser().parseFromString(html, 'text/html');
+            const tablaCompleta = documento.getElementById('tablaProductosVentas');
+            if (!tablaCompleta) {
+                throw new Error('No se encontró la tabla completa del reporte.');
+            }
+
+            window.tablaProductosVentasParaImpresion = tablaCompleta;
+            generarVistaPreviaTablaProductos();
+            aplicarOrientacionProductos();
+            window.productosImpresionCargada = true;
+            if (botonImprimir) botonImprimir.disabled = false;
+            mostrarEstadoCargaProductos('', 'info');
+        })
+        .catch(error => {
+            if (requestId !== window.productosImpresionRequestId) return;
+            console.error('Error al cargar todos los productos para imprimir:', error);
+            mostrarEstadoCargaProductos(
+                'No se pudieron cargar todos los productos. Cierre y vuelva a abrir la vista previa para intentarlo de nuevo.',
+                'danger'
+            );
+        });
+}
+
+function mostrarEstadoCargaProductos(mensaje, tipo) {
+    const estado = document.getElementById('mensajeCargaImpresionProductos');
+    if (!estado) return;
+
+    estado.textContent = mensaje;
+    estado.className = `alert alert-${tipo}${mensaje ? '' : ' d-none'}`;
+}
+
 function generarVistaPreviaTablaProductos() {
-    const tablaOriginal = document.getElementById('tablaProductosVentas');
+    const tablaOriginal = window.tablaProductosVentasParaImpresion;
     if (!tablaOriginal) return;
 
     const columnasVisibles = Array.from(document.querySelectorAll('.columna-imprimir'))
@@ -100,6 +152,7 @@ function generarVistaPreviaTablaProductos() {
 }
 
 function ejecutarImpresionProductos() {
+    if (!window.productosImpresionCargada) return;
     const contenido = document.getElementById('contenedorVistaPreviaProductos');
     if (!contenido) return;
 

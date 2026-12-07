@@ -42,9 +42,14 @@ function esHorizontalAutoVentas() {
 function inicializarVistaPreviaVentas() {
     const tablaOriginal = document.getElementById('tablaVentas');
     const contenedorPreview = document.querySelector('.preview-paper .table-responsive');
-    if (!tablaOriginal || !contenedorPreview) return;
+    const modal = document.getElementById('modalImprimir');
+    const botonImprimir = document.getElementById('btnImprimirReporteVentas');
+    if (!tablaOriginal || !contenedorPreview || !modal || !botonImprimir) return;
 
     contenedorPreview.innerHTML = '';
+    window.ventasImpresionCargada = false;
+    botonImprimir.disabled = true;
+    mostrarEstadoCargaImpresion('Cargando todas las ventas filtradas...', 'info');
 
     const tablaClonada = tablaOriginal.cloneNode(true);
     tablaClonada.id = 'tablaImpresionVentas';
@@ -65,8 +70,53 @@ function inicializarVistaPreviaVentas() {
 
     contenedorPreview.appendChild(tablaClonada);
 
-    actualizarVistaPreviaVentas();
-    actualizarOrientacionPaginaVentas();
+    const requestId = (window.ventasImpresionRequestId || 0) + 1;
+    window.ventasImpresionRequestId = requestId;
+    cargarTodasLasVentasParaImpresion(modal, tablaClonada, botonImprimir, requestId);
+}
+
+async function cargarTodasLasVentasParaImpresion(modal, tabla, botonImprimir, requestId) {
+    const formulario = document.getElementById('filtrosForm');
+    const tbody = tabla.querySelector('tbody');
+    if (!formulario || !tbody) {
+        mostrarEstadoCargaImpresion('No se pudo preparar la vista de impresión.', 'danger');
+        return;
+    }
+
+    const url = new URL(modal.dataset.imprimirUrl, window.location.origin);
+    url.search = new URLSearchParams(new FormData(formulario)).toString();
+
+    try {
+        const respuesta = await fetch(url, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        if (!respuesta.ok || respuesta.redirected) {
+            throw new Error(`Solicitud de impresión fallida (${respuesta.status}).`);
+        }
+
+        const filas = await respuesta.text();
+        if (requestId !== window.ventasImpresionRequestId) return;
+        tbody.innerHTML = filas;
+        actualizarVistaPreviaVentas();
+        window.ventasImpresionCargada = true;
+        botonImprimir.disabled = false;
+        mostrarEstadoCargaImpresion('', 'info');
+    } catch (error) {
+        if (requestId !== window.ventasImpresionRequestId) return;
+        console.error('Error al cargar todas las ventas para imprimir:', error);
+        mostrarEstadoCargaImpresion(
+            'No se pudieron cargar todas las ventas. Cierre y vuelva a abrir la vista previa para intentarlo de nuevo.',
+            'danger'
+        );
+    }
+}
+
+function mostrarEstadoCargaImpresion(mensaje, tipo) {
+    const estado = document.getElementById('mensajeCargaImpresion');
+    if (!estado) return;
+
+    estado.textContent = mensaje;
+    estado.className = `alert alert-${tipo}${mensaje ? '' : ' d-none'}`;
 }
 
 function actualizarVistaPreviaVentas() {
@@ -125,5 +175,6 @@ function actualizarOrientacionPaginaVentas(numColumnas = null) {
 }
 
 function ejecutarImpresionVentas() {
+    if (!window.ventasImpresionCargada) return;
     window.print();
 }

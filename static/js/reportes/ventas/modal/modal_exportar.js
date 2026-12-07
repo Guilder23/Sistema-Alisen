@@ -200,7 +200,7 @@ function exportarTablaVentas(columnasSeleccionadas = null) {
     const horaStr = `${String(fecha.getHours()).padStart(2, '0')}${String(fecha.getMinutes()).padStart(2, '0')}`;
     
     link.setAttribute('href', url);
-    link.setAttribute('download', `reporte_ventas_${fechaStr}_${horaStr}.csv`);
+    link.setAttribute('download', `reporte_ventas_por_cliente_${fechaStr}_${horaStr}.csv`);
     link.style.visibility = 'hidden';
     
     document.body.appendChild(link);

@@ -3,6 +3,43 @@
    ============================================================================ */
 
 document.addEventListener('DOMContentLoaded', function() {
+    const centerActiveOption = (containerSelector, activeSelector, axis) => {
+        const container = document.querySelector(containerSelector);
+        const activeOption = container ? container.querySelector(activeSelector) : null;
+
+        if (!container || !activeOption) {
+            return;
+        }
+
+        const containerRect = container.getBoundingClientRect();
+        const optionRect = activeOption.getBoundingClientRect();
+
+        if (axis === 'horizontal') {
+            const offset = optionRect.left - containerRect.left
+                - (container.clientWidth - optionRect.width) / 2;
+            container.scrollLeft = Math.max(0, Math.min(
+                container.scrollWidth - container.clientWidth,
+                container.scrollLeft + offset
+            ));
+            return;
+        }
+
+        const offset = optionRect.top - containerRect.top
+            - (container.clientHeight - optionRect.height) / 2;
+        container.scrollTop = Math.max(0, Math.min(
+            container.scrollHeight - container.clientHeight,
+            container.scrollTop + offset
+        ));
+    };
+
+    centerActiveOption(
+        '.catalog-category-tabs-scroll',
+        '.catalog-category-tab.active:not(.catalog-offers-tab)',
+        'horizontal'
+    );
+    centerActiveOption('.tienda-filtros-superiores-scroll', '.tienda-filtro-chip.active', 'horizontal');
+    centerActiveOption('.categorias-filtro-list', '.categoria-filtro-item.active', 'vertical');
+
     const addButtons = Array.from(document.querySelectorAll('.btn-add'));
     const whatsappButtons = Array.from(document.querySelectorAll('.btn-whatsapp-buy'));
 

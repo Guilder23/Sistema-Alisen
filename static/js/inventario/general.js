@@ -239,63 +239,103 @@ function exportarTabla() {
     let csvContent = '';
     let nombreArchivo = '';
     const fecha = new Date().toISOString().split('T')[0];
+    const crearFilaCsv = valores => valores.map(valor => {
+        const texto = String(valor === null || valor === undefined ? '' : valor).replace(/"/g, '""');
+        return `"${texto}"`;
+    }).join(',') + '\n';
+    const obtenerValor = celda => celda ? (celda.dataset.value || celda.textContent.trim()) : '';
     
     if (tablaSimplificada) {
         // Exportar tabla expandida (vista normal, foto no se exporta)
         nombreArchivo = `inventario_expandido_${fecha}.csv`;
-        
-        // Encabezados
-        csvContent += 'Código,Producto,Descripción,Rol,Nombre del Rol,Stock,Estado,Actualizado\n';
-        
-        // Datos
+        csvContent += crearFilaCsv([
+            'Código', 'Producto', 'Descripción', 'Rol', 'Nombre del Rol', 'Stock',
+            'Precio compra unitario (Bs)', 'Precio venta unitario (Bs)',
+            'Valor compra stock (Bs)', 'Valor venta stock (Bs)', 'Estado', 'Actualizado'
+        ]);
+
         const filas = tablaSimplificada.querySelectorAll('tbody tr');
         filas.forEach(fila => {
             const celdas = fila.querySelectorAll('td');
-            // Columnas esperadas: Foto(0), Código(1), Producto(2 - oculto), Descripción(3), Rol(4), Nombre Rol(5), Stock(6), Actualizado(7)
-            if (celdas.length >= 8) {
-                const codigo = celdas[1].textContent.trim();
-                const producto = celdas[2].textContent.trim();
-                const descripcion = celdas[3].textContent.trim();
-                const rol = celdas[4].textContent.trim();
-                const nombreRol = celdas[5].textContent.trim();
-                const stock = celdas[6].textContent.trim().replace(' unidades', '');
-                const actualizado = celdas[7].textContent.trim();
+            if (celdas.length >= 12) {
                 const estado = fila.classList.contains('fila-estado-critico')
                     ? 'critico'
                     : (fila.classList.contains('fila-estado-bajo') ? 'bajo' : 'normal');
-
-                csvContent += `"${codigo}","${producto}","${descripcion}","${rol}","${nombreRol}","${stock}","${estado}","${actualizado}"\n`;
+                csvContent += crearFilaCsv([
+                    celdas[1].textContent.trim(),
+                    celdas[2].textContent.trim(),
+                    celdas[3].textContent.trim(),
+                    celdas[4].textContent.trim(),
+                    celdas[5].textContent.trim(),
+                    celdas[6].textContent.trim().replace(' unidades', ''),
+                    obtenerValor(celdas[7]),
+                    obtenerValor(celdas[8]),
+                    obtenerValor(celdas[9]),
+                    obtenerValor(celdas[10]),
+                    estado,
+                    celdas[11].textContent.trim()
+                ]);
             }
         });
+
+        const pie = tablaSimplificada.querySelector('tfoot');
+        if (pie) {
+            csvContent += crearFilaCsv([
+                'TOTAL FILTRADO', '', '', '', '',
+                obtenerValor(pie.querySelector('[data-total="stock"]')),
+                '', '',
+                obtenerValor(pie.querySelector('[data-total="compra"]')),
+                obtenerValor(pie.querySelector('[data-total="venta"]')),
+                '', ''
+            ]);
+        }
     } else if (tablaCompleta) {
         // Exportar tabla completa (vista avanzada, foto no se exporta)
         nombreArchivo = `inventario_general_${fecha}.csv`;
-        
-        // Encabezados
-        csvContent += 'Código,Producto,Descripción,Almacén,Stock Almacén,Stock Depósitos,Stock Tiendas,Stock T.Online,Total,Estado\n';
-        
-        // Datos
+        csvContent += crearFilaCsv([
+            'Código', 'Producto', 'Descripción', 'Almacén', 'Stock Almacén',
+            'Stock Depósitos', 'Stock Tiendas', 'Stock T. Online', 'Total',
+            'Precio compra unitario (Bs)', 'Precio venta unidad (Bs)',
+            'Valor compra stock (Bs)', 'Valor venta stock (Bs)', 'Estado'
+        ]);
+
         const filas = tablaCompleta.querySelectorAll('tbody tr:not(.collapse)');
         filas.forEach(fila => {
             const celdas = fila.querySelectorAll('td');
-            // Columnas esperadas: Foto(0), Código(1), Producto(2 - oculto), Descripción(3), Almacén(nombre)(4), Stock Almacén(5), Depósitos(6), Tiendas(7), Online(8), Total(9), Detalle(10)
-            if (celdas.length >= 11) {
-                const codigo = celdas[1].textContent.trim();
-                const producto = celdas[2].textContent.trim();
-                const descripcion = celdas[3].textContent.trim();
-                const almacen = celdas[4].textContent.trim();
-                const stockAlmacen = celdas[5].textContent.trim();
-                const stockDepositos = celdas[6].textContent.trim();
-                const stockTiendas = celdas[7].textContent.trim();
-                const stockOnline = celdas[8].textContent.trim();
-                const total = celdas[9].textContent.trim();
+            if (celdas.length >= 15) {
                 const estado = fila.classList.contains('fila-estado-critico')
                     ? 'critico'
                     : (fila.classList.contains('fila-estado-bajo') ? 'bajo' : 'normal');
-
-                csvContent += `"${codigo}","${producto}","${descripcion}","${almacen}",${stockAlmacen},${stockDepositos},${stockTiendas},${stockOnline},${total},"${estado}"\n`;
+                csvContent += crearFilaCsv([
+                    celdas[1].textContent.trim(),
+                    celdas[2].textContent.trim(),
+                    celdas[3].textContent.trim(),
+                    celdas[4].textContent.trim(),
+                    celdas[5].textContent.trim(),
+                    celdas[6].textContent.trim(),
+                    celdas[7].textContent.trim(),
+                    celdas[8].textContent.trim(),
+                    celdas[9].textContent.trim(),
+                    obtenerValor(celdas[10]),
+                    obtenerValor(celdas[11]),
+                    obtenerValor(celdas[12]),
+                    obtenerValor(celdas[13]),
+                    estado
+                ]);
             }
         });
+
+        const pie = tablaCompleta.querySelector('tfoot');
+        if (pie) {
+            csvContent += crearFilaCsv([
+                'TOTAL FILTRADO', '', '', '', '', '', '', '',
+                obtenerValor(pie.querySelector('[data-total="stock"]')),
+                '', '',
+                obtenerValor(pie.querySelector('[data-total="compra"]')),
+                obtenerValor(pie.querySelector('[data-total="venta"]')),
+                ''
+            ]);
+        }
     } else {
         console.error('No se encontró ninguna tabla para exportar');
         return;

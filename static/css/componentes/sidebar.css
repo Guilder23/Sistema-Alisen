@@ -7,7 +7,7 @@
     background: #ffffff;
     border-right: 1px solid var(--color-borde);
     height: calc(100vh - 56px);
-    overflow-y: auto;
+    overflow: hidden;
     overflow-x: hidden;
     position: fixed;
     left: 0;
@@ -27,20 +27,20 @@
 }
 
 /* Scrollbar personalizada */
-.sidebar::-webkit-scrollbar {
+.sidebar-nav::-webkit-scrollbar {
     width: 4px;
 }
 
-.sidebar::-webkit-scrollbar-track {
+.sidebar-nav::-webkit-scrollbar-track {
     background: #f9fafb;
 }
 
-.sidebar::-webkit-scrollbar-thumb {
+.sidebar-nav::-webkit-scrollbar-thumb {
     background: #d1d5db;
     border-radius: 4px;
 }
 
-.sidebar::-webkit-scrollbar-thumb:hover {
+.sidebar-nav::-webkit-scrollbar-thumb:hover {
     background: #9ca3af;
 }
 
@@ -105,6 +105,7 @@
 .sidebar-nav {
     padding: 0.75rem 0;
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
 }
@@ -207,6 +208,10 @@
 
 .sidebar-submenu.open {
     max-height: 220px;
+}
+
+#submenuReportes.open {
+    max-height: 360px;
 }
 
 .sidebar-submenu-item {
