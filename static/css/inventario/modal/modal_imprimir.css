@@ -307,7 +307,7 @@
     }
     
     tfoot {
-        display: table-footer-group !important;
+        display: table-row-group !important;
     }
     
     /* Ajustes específicos para contenido de celdas */

@@ -234,6 +234,10 @@
                         <th style="width: 9%;">ROL</th>
                         <th style="width: 13%;">NOMBRE DEL ROL</th>
                         <th style="width: 10%;" class="text-center">STOCK</th>
+                        <th class="text-center">PRECIO COMPRA / UNIDAD</th>
+                        <th class="text-center">PRECIO VENTA / UNIDAD</th>
+                        <th class="text-center">VALOR COMPRA STOCK</th>
+                        <th class="text-center">VALOR VENTA STOCK</th>
                         <th style="width: 13%;" class="text-center">ACTUALIZADO</th>
                     </tr>
                 </thead>
@@ -278,19 +282,39 @@
                                 <span class="badge-stock badge-stock-critico">{{ item.stock }} unidades</span>
                             {% endif %}
                         </td>
+                        <td class="text-right" data-value="{{ item.precio_compra_unitario|floatformat:2 }}">Bs. {{ item.precio_compra_unitario|floatformat:2 }}</td>
+                        <td class="text-right" data-value="{{ item.precio_venta_unitario|floatformat:2 }}">Bs. {{ item.precio_venta_unitario|floatformat:2 }}</td>
+                        <td class="text-right" data-value="{{ item.valor_compra|floatformat:2 }}">Bs. {{ item.valor_compra|floatformat:2 }}</td>
+                        <td class="text-right" data-value="{{ item.valor_venta|floatformat:2 }}">Bs. {{ item.valor_venta|floatformat:2 }}</td>
                         <td class="text-center text-muted">
                             <small>{{ item.fecha_actualizacion|date:"d/m/Y H:i" }}</small>
                         </td>
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="8" class="text-center py-4">
+                        <td colspan="12" class="text-center py-4">
                             <i class="fas fa-inbox fa-2x text-muted mb-2"></i>
                             <p class="text-muted mb-0">No hay productos con stock en las ubicaciones</p>
                         </td>
                     </tr>
                     {% endfor %}
                 </tbody>
+                <tfoot>
+                    <tr class="fila-totales-inventario">
+                        <td>TOTAL FILTRADO</td>
+                        <td></td>
+                        <td class="col-producto"></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td class="text-center" data-total="stock" data-value="{{ total_unidades_normal }}">{{ total_unidades_normal }} unidades</td>
+                        <td></td>
+                        <td></td>
+                        <td class="text-right" data-total="compra" data-value="{{ total_compra_normal|floatformat:2 }}">Bs. {{ total_compra_normal|floatformat:2 }}</td>
+                        <td class="text-right" data-total="venta" data-value="{{ total_venta_normal|floatformat:2 }}">Bs. {{ total_venta_normal|floatformat:2 }}</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
             </table>
 
             {% if is_paginated_normal %}
@@ -344,6 +368,10 @@
                         <th rowspan="2" class="ubicaciones-header" style="width: 8%;">Tiendas</th>
                         <th rowspan="2" class="ubicaciones-header" style="width: 8%;">T. Online</th>
                         <th rowspan="2" style="width: 9%;">Total</th>
+                        <th rowspan="2" class="text-center">Precio compra / unidad</th>
+                        <th rowspan="2" class="text-center">Precio venta / unidad</th>
+                        <th rowspan="2" class="text-center">Valor compra stock</th>
+                        <th rowspan="2" class="text-center">Valor venta stock</th>
                         <th rowspan="2" style="width: 5%;">Detalle</th>
                     </tr>
                     <tr>
@@ -391,6 +419,10 @@
                         <td class="stock-cell stock-total stock-cell-{% if item.estado_stock == 'normal' %}normal{% elif item.estado_stock == 'bajo' %}bajo{% else %}critico{% endif %}">
                             <strong>{{ item.total_stock }}</strong>
                         </td>
+                        <td class="text-right" data-value="{{ item.precio_compra_unitario|floatformat:2 }}">Bs. {{ item.precio_compra_unitario|floatformat:2 }}</td>
+                        <td class="text-right" data-value="{{ item.precio_venta_unitario|floatformat:2 }}">Bs. {{ item.precio_venta_unitario|floatformat:2 }}</td>
+                        <td class="text-right" data-value="{{ item.valor_compra|floatformat:2 }}">Bs. {{ item.valor_compra|floatformat:2 }}</td>
+                        <td class="text-right" data-value="{{ item.valor_venta|floatformat:2 }}">Bs. {{ item.valor_venta|floatformat:2 }}</td>
                         <td class="text-center">
                             {% if item.ubicaciones_detalle %}
                             <button class="btn btn-sm btn-outline-info" type="button" data-toggle="collapse" 
@@ -402,7 +434,7 @@
                     </tr>
                     {% if item.ubicaciones_detalle %}
                     <tr class="collapse" id="detalle-{{ item.producto.id }}">
-                        <td colspan="11" style="background-color: #f8f9fa; padding: 1rem;">
+                        <td colspan="15" style="background-color: #f8f9fa; padding: 1rem;">
                             <div class="row">
                                 <div class="col-12">
                                     <h6 class="mb-3"><i class="fas fa-map-marker-alt"></i> Detalle por Ubicación</h6>
@@ -425,13 +457,32 @@
                     {% endif %}
                     {% empty %}
                     <tr>
-                        <td colspan="11" class="text-center py-4">
+                        <td colspan="15" class="text-center py-4">
                             <i class="fas fa-inbox fa-2x text-muted mb-2"></i>
                             <p class="text-muted mb-0">No hay productos en el inventario</p>
                         </td>
                     </tr>
                     {% endfor %}
                 </tbody>
+                <tfoot>
+                    <tr class="fila-totales-inventario">
+                        <td>TOTAL FILTRADO</td>
+                        <td></td>
+                        <td class="col-producto"></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td class="text-center" data-total="stock" data-value="{{ total_unidades }}">{{ total_unidades }} unidades</td>
+                        <td></td>
+                        <td></td>
+                        <td class="text-right" data-total="compra" data-value="{{ total_compra_avanzada|floatformat:2 }}">Bs. {{ total_compra_avanzada|floatformat:2 }}</td>
+                        <td class="text-right" data-total="venta" data-value="{{ total_venta_avanzada|floatformat:2 }}">Bs. {{ total_venta_avanzada|floatformat:2 }}</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
             </table>
 
             {% if is_paginated_avanzada %}

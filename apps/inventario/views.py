@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -395,6 +397,10 @@ def ver_inventario_general(request):
             'stock_tiendas': stock_tiendas,
             'stock_tiendas_virtuales': stock_tiendas_virtuales,
             'total_stock': total_stock,
+            'precio_compra_unitario': producto.precio_compra or Decimal('0.00'),
+            'precio_venta_unitario': producto.precio_unidad or Decimal('0.00'),
+            'valor_compra': (producto.precio_compra or Decimal('0.00')) * total_stock,
+            'valor_venta': (producto.precio_unidad or Decimal('0.00')) * total_stock,
             'estado_stock': estado_stock,
             'fecha_actualizacion': producto.fecha_actualizacion,
         }
@@ -538,6 +544,10 @@ def ver_inventario_general(request):
                     'tipo_rol': tipo_rol,
                     'nombre_ubicacion': nombre_ubicacion,
                     'stock': ubicacion['cantidad'],
+                    'precio_compra_unitario': item['precio_compra_unitario'],
+                    'precio_venta_unitario': item['precio_venta_unitario'],
+                    'valor_compra': item['precio_compra_unitario'] * ubicacion['cantidad'],
+                    'valor_venta': item['precio_venta_unitario'] * ubicacion['cantidad'],
                     'estado': estado_item,
                     'fecha_actualizacion': item['fecha_actualizacion'],
                 })
@@ -606,6 +616,25 @@ def ver_inventario_general(request):
         1 if ubicacion_filtro_id else 0
     ])
     
+    # Totales de valoración sobre todos los resultados filtrados, no solo la página actual.
+    total_unidades_normal = sum(item['stock'] for item in inventario_expandido)
+    total_compra_normal = sum(
+        (item['valor_compra'] for item in inventario_expandido),
+        Decimal('0.00')
+    )
+    total_venta_normal = sum(
+        (item['valor_venta'] for item in inventario_expandido),
+        Decimal('0.00')
+    )
+    total_compra_avanzada = sum(
+        (item['valor_compra'] for item in inventario_consolidado),
+        Decimal('0.00')
+    )
+    total_venta_avanzada = sum(
+        (item['valor_venta'] for item in inventario_consolidado),
+        Decimal('0.00')
+    )
+
     # Paginación (para ambas vistas)
     page_number = request.GET.get('page')
 
@@ -614,6 +643,7 @@ def ver_inventario_general(request):
 
     paginator_avanzada = Paginator(inventario_consolidado, 10)
     page_obj_avanzada = paginator_avanzada.get_page(page_number)
+    imprimir_todos = request.GET.get('imprimir_todos') == '1'
 
     params = request.GET.copy()
     if 'page' in params:
@@ -621,8 +651,8 @@ def ver_inventario_general(request):
     querystring = params.urlencode()
 
     context = {
-        'inventario_consolidado': page_obj_avanzada,
-        'inventario_expandido': page_obj_normal,
+        'inventario_consolidado': inventario_consolidado if imprimir_todos else page_obj_avanzada,
+        'inventario_expandido': inventario_expandido if imprimir_todos else page_obj_normal,
         'vista_normal': vista_normal,
         'vista_tipo': vista_tipo,
         'buscar': buscar,
@@ -641,6 +671,11 @@ def ver_inventario_general(request):
         'total_depositos': total_depositos,
         'total_tiendas': total_tiendas,
         'total_tiendas_virtuales': total_tiendas_virtuales,
+        'total_unidades_normal': total_unidades_normal,
+        'total_compra_normal': total_compra_normal,
+        'total_venta_normal': total_venta_normal,
+        'total_compra_avanzada': total_compra_avanzada,
+        'total_venta_avanzada': total_venta_avanzada,
         'rol_filtro': rol_filtro,
         'ubicacion_filtro_id': ubicacion_filtro_id,
         'vista_simplificada': vista_simplificada,
@@ -648,10 +683,10 @@ def ver_inventario_general(request):
         'tipo_rol_filtrado': tipo_rol_filtrado,
 
         'page_obj_normal': page_obj_normal,
-        'is_paginated_normal': page_obj_normal.has_other_pages(),
+        'is_paginated_normal': not imprimir_todos and page_obj_normal.has_other_pages(),
         'paginator_normal': paginator_normal,
         'page_obj_avanzada': page_obj_avanzada,
-        'is_paginated_avanzada': page_obj_avanzada.has_other_pages(),
+        'is_paginated_avanzada': not imprimir_todos and page_obj_avanzada.has_other_pages(),
         'paginator_avanzada': paginator_avanzada,
         'querystring': querystring,
     }
