@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="{% static 'css/componentes/navbarprincipal.css' %}">
     <link rel="stylesheet" href="{% static 'css/componentes/footerprincipal.css' %}">
     <link rel="stylesheet" href="{% static 'css/inicio/index.css' %}">
-    <link rel="stylesheet" href="{% static 'css/inicio/detalle_producto.css' %}?v=8">
+    <link rel="stylesheet" href="{% static 'css/inicio/detalle_producto.css' %}?v=9">
     <link rel="icon" href="{% static 'img/logoAlmacen.png' %}" type="image/png">
 </head>
 <body class="detalle-page">
@@ -51,6 +51,8 @@
                             <div id="galleryMainMedia" class="gallery-main-media">
                                 {% if imagen_principal_url %}
                                     <img src="{{ imagen_principal_url }}" alt="{{ producto.nombre }}" id="galleryMainImage" class="gallery-main-img">
+                                {% elif video_youtube_thumbnail %}
+                                    <img src="{{ video_youtube_thumbnail }}" alt="Miniatura del video de {{ producto.nombre }}" id="galleryMainImage" class="gallery-main-img">
                                 {% else %}
                                     <img src="{% static 'img/logoAlmacen.png' %}" alt="{{ producto.nombre }}" id="galleryMainImage" class="gallery-main-img">
                                 {% endif %}
@@ -71,9 +73,9 @@
                                 {% endfor %}
 
                                 {% if video_youtube_embed %}
-                                <button type="button" class="gallery-thumb-item gallery-thumb-video{% if not imagenes %} active{% endif %}" data-type="video" data-src="{{ video_youtube_embed }}" aria-label="Ver video de demostración">
-                                    <i class="fab fa-youtube"></i>
-                                    <span>Video</span>
+                                <button type="button" class="gallery-thumb-item gallery-thumb-video{% if not imagenes %} active{% endif %}" data-type="video" data-src="{{ video_youtube_embed }}" aria-label="Reproducir video de demostración">
+                                    <img src="{{ video_youtube_thumbnail }}" alt="" loading="lazy">
+                                    <span class="gallery-thumb-play" aria-hidden="true"><i class="fas fa-play"></i></span>
                                 </button>
                                 {% endif %}
                             </div>

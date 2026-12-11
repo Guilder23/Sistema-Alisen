@@ -25,6 +25,13 @@ def youtube_embed_url(url):
     return None
 
 
+def youtube_thumbnail_url(url):
+    video_id = extraer_youtube_id(url)
+    if video_id:
+        return f'https://img.youtube.com/vi/{video_id}/hqdefault.jpg'
+    return None
+
+
 def _asegurar_imagen_principal(producto):
     imagenes = list(producto.imagenes.order_by('orden', 'id'))
     if not imagenes:

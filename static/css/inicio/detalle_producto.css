@@ -245,20 +245,35 @@
 }
 
 .gallery-thumb-video {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    color: #ef4444;
-    background: #fff5f5;
-    font-size: 1.1rem;
-    gap: 2px;
+    position: relative;
+    padding: 0;
+    background: #111827;
 }
 
-.gallery-thumb-video span {
+.gallery-thumb-video .gallery-thumb-play {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 23, 42, 0.18);
+}
+
+.gallery-thumb-video .gallery-thumb-play i {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 23px;
+    height: 23px;
+    padding-left: 2px;
+    border-radius: 50%;
+    background: #ef4444;
+    color: #ffffff;
     font-size: 0.62rem;
-    font-weight: 700;
-    line-height: 1;
+}
+
+.gallery-thumb-video:hover .gallery-thumb-play {
+    background: rgba(15, 23, 42, 0.35);
 }
 
 /* --------------------------------------------------------------------------

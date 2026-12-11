@@ -349,7 +349,7 @@ def product_detail(request, id, mayorista=False):
         if ubi.get('departamento') and ubi['departamento'].strip()
     })
 
-    from apps.productos.utils_imagenes import youtube_embed_url
+    from apps.productos.utils_imagenes import youtube_embed_url, youtube_thumbnail_url
     imagenes = [
         {
             'id': img.id,
@@ -366,6 +366,7 @@ def product_detail(request, id, mayorista=False):
         'imagenes': imagenes,
         'imagen_principal_url': producto.imagen_principal_url,
         'video_youtube_embed': youtube_embed_url(producto.video_youtube),
+        'video_youtube_thumbnail': youtube_thumbnail_url(producto.video_youtube),
         'categorias': categorias,
         'buscar': buscar,
         'categoria': categoria,

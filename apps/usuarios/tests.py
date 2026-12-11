@@ -21,7 +21,7 @@ class TiendaMayoristaTests(TestCase):
 			nombre='Relógos',
 			activo=True,
 		)
-		Producto.objects.create(
+		self.producto_con_video = Producto.objects.create(
 			codigo='MAY-001',
 			nombre='Producto mayorista',
 			categoria=self.categoria,
@@ -29,6 +29,7 @@ class TiendaMayoristaTests(TestCase):
 			precio_unidad=120,
 			precio_mayor=90,
 			unidades_por_mayor=6,
+			video_youtube='https://youtu.be/AbCdEfGhI01',
 			activo=True,
 			publicado=True,
 		)
@@ -56,6 +57,15 @@ class TiendaMayoristaTests(TestCase):
 		self.assertContains(response, '<strong>6</strong>')
 		self.assertEqual(response.context['productos'].count(), 1)
 		self.assertEqual(response.context['productos'].first().precio_mayor, 90)
+
+	def test_miniatura_de_video_se_muestra_en_detalle_minorista_y_mayorista(self):
+		miniatura = 'https://img.youtube.com/vi/AbCdEfGhI01/hqdefault.jpg'
+		for nombre_url in ('product_detail', 'product_detail_mayorista'):
+			response = self.client.get(reverse(nombre_url, args=[self.producto_con_video.id]))
+
+			self.assertEqual(response.status_code, 200)
+			self.assertContains(response, miniatura)
+			self.assertContains(response, 'class="gallery-thumb-play"')
 
 	def test_subcategorias_se_limitan_a_la_categoria_seleccionada_en_ambas_tiendas(self):
 		response_tienda = self.client.get('/tienda/', {'categoria': self.categoria.id})
