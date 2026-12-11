@@ -13,7 +13,7 @@ function initializeTraspasosFilters() {
     const searchInput = document.getElementById('traspasosSearch');
     const filterButtons = Array.from(document.querySelectorAll('.traspasos-filter-btn'));
     const sortButtons = Array.from(document.querySelectorAll('[data-sort-order]'));
-    const tabLinks = document.querySelectorAll('#traspasosTabs [data-toggle="tab"], .traspasos-category-tabs [data-toggle="tab"]');
+    const tabLinks = document.querySelectorAll('#traspasosTabs [data-toggle="tab"]');
 
     if (!searchInput || !filterButtons.length) {
         return;
@@ -37,13 +37,10 @@ function initializeTraspasosFilters() {
     };
 
     const applyFilters = () => {
-        const activeDirectionPane = document.querySelector('#trasposContent > .tab-pane.active');
-        if (!activeDirectionPane) {
+        const activePane = document.querySelector('#trasposContent .tab-pane.active');
+        if (!activePane) {
             return;
         }
-
-        const activeCategoryPane = activeDirectionPane.querySelector('.traspasos-category-tabs > .tab-content > .tab-pane.active');
-        const activePane = activeCategoryPane || activeDirectionPane;
 
         activePane.querySelectorAll('.traspasos-table tbody').forEach((tbody) => {
             const dataRows = Array.from(tbody.querySelectorAll('tr'))

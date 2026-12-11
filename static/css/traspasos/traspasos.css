@@ -58,14 +58,6 @@
     border-bottom: 0;
 }
 
-.traspasos-category-tabs > .nav-tabs {
-    margin-bottom: 0;
-}
-
-.traspasos-category-tabs > .tab-content > .tab-pane {
-    padding-top: 0.9rem;
-}
-
 .traspasos-tools {
     display: flex;
     align-items: center;
@@ -160,7 +152,6 @@
 }
 
 .traspasos-table {
-    width: 100%;
     min-width: 620px;
     margin-bottom: 0;
     font-size: 0.78rem;
