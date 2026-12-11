@@ -152,17 +152,17 @@
                                         title="Agregar más productos dañados">
                                     <i class="fas fa-triangle-exclamation"></i>
                                 </button>
-                                <!-- <button class="btn btn-primary btn-sm btn-accion-stock"
+                                <button class="btn btn-primary btn-sm btn-accion-stock"
                                         data-toggle="modal"
                                         data-target="#modalAccionStock"
                                         data-url="{% url 'reponer_stock_danado' item.id %}"
                                         data-producto="{{ item.producto.nombre }}"
                                         data-maximo="{{ item.cantidad_pendiente }}"
-                                        data-titulo="Reponer y agregar al stock"
+                                        data-titulo="Reponer al inventario"
                                         data-accion="reponer"
-                                        title="Reponer y agregar al stock">
+                                        title="Reponer al inventario">
                                     <i class="fas fa-box-open"></i>
-                                </button> -->
+                                </button>
                                 {% endif %}
                             </div>
                         </td>

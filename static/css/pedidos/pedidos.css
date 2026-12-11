@@ -29,6 +29,13 @@
     font-size: 0.875rem;
 }
 
+.page-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
 .card-filtros {
     margin-bottom: 1.5rem;
     border: 1px solid #e0e0e0;
@@ -77,14 +84,15 @@
 
 .codigo-badge {
     display: inline-block;
-    padding: 0.35rem 0.75rem;
+    padding: 0.2rem 0.35rem;
     background: #dbeafe;
     color: #1e40af;
     border-radius: 0.25rem;
     font-weight: 600;
-    font-size: 0.875rem;
+    font-size: 0.68rem;
     font-family: 'Courier New', monospace;
     border: 1px solid #93c5fd;
+    white-space: nowrap;
 }
 
 .badge-estado {

@@ -13,13 +13,40 @@
                 <div class="modal-body">
                     <div class="form-row">
                         <div class="form-group col-md-8">
-                            <label>Producto <span class="text-danger">*</span></label>
-                            <select class="form-control" name="producto" required>
-                                <option value="">Seleccione un producto...</option>
+                            <label for="productoDanadoBuscar">Producto <span class="text-danger">*</span></label>
+                            <div class="producto-buscador" id="buscadorProductoDanado">
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="productoDanadoBuscar"
+                                    placeholder="Buscar por código o nombre..."
+                                    autocomplete="off"
+                                    role="combobox"
+                                    aria-autocomplete="list"
+                                    aria-expanded="false"
+                                    aria-controls="opcionesProductosDanados"
+                                    aria-describedby="ayudaProductoDanado"
+                                    required
+                                >
+                                <div class="producto-buscador-opciones" id="opcionesProductosDanados" role="listbox" hidden>
                                 {% for producto in productos %}
-                                <option value="{{ producto.id }}">{{ producto.codigo }} - {{ producto.nombre }} (Stock: {{ producto.stock_disponible }})</option>
+                                    <button
+                                        type="button"
+                                        class="producto-buscador-opcion"
+                                        role="option"
+                                        data-producto-id="{{ producto.id }}"
+                                        data-search="{{ producto.codigo }} {{ producto.nombre }} (Stock: {{ producto.stock_disponible }})"
+                                        data-label="{{ producto.codigo }} - {{ producto.nombre }} (Stock: {{ producto.stock_disponible }})"
+                                    >
+                                        <span>{{ producto.codigo }} - {{ producto.nombre }}</span>
+                                        <small>Stock: {{ producto.stock_disponible }}</small>
+                                    </button>
                                 {% endfor %}
-                            </select>
+                                    <div class="producto-buscador-sin-opciones" role="status" hidden></div>
+                                </div>
+                                <input type="hidden" name="producto" id="productoDanadoSeleccionado">
+                            </div>
+                            <small class="form-text text-muted" id="ayudaProductoDanado">Escribe para ver opciones y selecciona un producto de la lista.</small>
                         </div>
                         <div class="form-group col-md-4">
                             <label>Unidades Dañadas <span class="text-danger">*</span></label>

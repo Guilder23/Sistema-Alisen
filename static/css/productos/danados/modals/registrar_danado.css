@@ -7,3 +7,57 @@
     color: #ffffff;
     opacity: 0.9;
 }
+
+.producto-buscador {
+    position: relative;
+}
+
+.producto-buscador-opciones {
+    position: absolute;
+    z-index: 1060;
+    top: calc(100% + 2px);
+    right: 0;
+    left: 0;
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 0.25rem 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.25rem;
+    background: #ffffff;
+    box-shadow: 0 0.35rem 0.8rem rgba(15, 23, 42, 0.18);
+}
+
+.producto-buscador-opciones[hidden],
+.producto-buscador-sin-opciones[hidden] {
+    display: none !important;
+}
+
+.producto-buscador-opcion {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.45rem 0.7rem;
+    border: 0;
+    background: #ffffff;
+    color: #17233e;
+    cursor: pointer;
+    text-align: left;
+}
+
+.producto-buscador-opcion:hover,
+.producto-buscador-opcion:focus {
+    outline: 0;
+    background: #e8f0fe;
+}
+
+.producto-buscador-opcion small {
+    flex: 0 0 auto;
+    color: #64748b;
+}
+
+.producto-buscador-sin-opciones {
+    padding: 0.55rem 0.7rem;
+    color: #64748b;
+}

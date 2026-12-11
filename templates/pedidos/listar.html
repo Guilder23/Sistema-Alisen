@@ -20,9 +20,11 @@
             <p class="page-subtitle">Pedidos de tienda hacia almacén</p>
         </div>
         {% if perfil.rol == 'tienda' and proveedor %}
-        <button type="button" class="btn btn-primary btn-lg" data-toggle="modal" data-target="#modalCrearPedido">
-            <i class="fas fa-plus"></i> Nuevo Pedido
-        </button>
+        <div class="page-header-actions">
+            <button type="button" class="btn btn-primary btn-lg" data-toggle="modal" data-target="#modalCrearPedido">
+                <i class="fas fa-plus"></i> Nuevo Pedido
+            </button>
+        </div>
         {% endif %}
     </div>
 
@@ -68,13 +70,13 @@
             <table class="table table-sm tabla-pedidos mb-0">
                 <thead>
                     <tr>
-                        <th style="width: 15%;">Código</th>
-                        <th style="width: 22%;">Tienda</th>
-                        <th style="width: 22%;">Almacén</th>
+                        <th style="width: 20%;">Código</th>
+                        <th style="width: 20%;">Tienda</th>
+                        <th style="width: 20%;">Almacén</th>
                         <th style="width: 12%;">Estado</th>
-                        <th style="width: 15%;">Fecha</th>
-                        <th style="width: 7%;">Items</th>
-                        <th class="text-center" style="width: 7%;">Acciones</th>
+                        <th style="width: 13%;">Fecha</th>
+                        <th style="width: 6%;">Items</th>
+                        <th class="text-center" style="width: 9%;">Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -102,6 +104,14 @@
                                 >
                                     <i class="fas fa-eye"></i>
                                 </button>
+                                <a
+                                    class="btn btn-outline-danger btn-sm"
+                                    href="{% url 'descargar_reporte_pedido' pedido.id %}"
+                                    title="Descargar lista de preparación"
+                                    aria-label="Descargar lista de preparación para pedido {{ pedido.codigo }}"
+                                >
+                                    <i class="fas fa-file-pdf"></i>
+                                </a>
                             </td>
                         </tr>
                         {% empty %}
@@ -136,6 +146,14 @@
                                 >
                                     <i class="fas fa-eye"></i>
                                 </button>
+                                <a
+                                    class="btn btn-outline-danger btn-sm"
+                                    href="{% url 'descargar_reporte_pedido' pedido.id %}"
+                                    title="Descargar lista de preparación"
+                                    aria-label="Descargar lista de preparación para pedido {{ pedido.codigo }}"
+                                >
+                                    <i class="fas fa-file-pdf"></i>
+                                </a>
                             </td>
                         </tr>
                         {% empty %}

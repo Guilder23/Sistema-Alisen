@@ -5,6 +5,7 @@ urlpatterns = [
     # Pedidos
     path('', views.listar_pedidos, name='listar_pedidos'),
     path('crear/', views.crear_pedido, name='crear_pedido'),
+    path('<int:id>/reporte/descargar/', views.descargar_reporte_pedido, name='descargar_reporte_pedido'),
     path('<int:id>/obtener/', views.obtener_pedido, name='obtener_pedido'),
     path('<int:id>/ver/', views.ver_pedido, name='ver_pedido'),
     path('<int:id>/aceptar/', views.aceptar_pedido, name='aceptar_pedido'),
