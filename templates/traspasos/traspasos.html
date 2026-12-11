@@ -68,9 +68,17 @@
     <div class="tab-content" id="trasposContent">
         <!-- Tab Enviados -->
         <div class="tab-pane fade show active" id="enviados" role="tabpanel">
-            <div class="row mt-3">
-                <div class="col-md-6">
-                    <h5>Transferencias Normales</h5>
+            <div class="traspasos-category-tabs mt-3">
+                <ul class="nav nav-tabs" id="enviadosCategoryTabs" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active" id="enviados-normales-tab" data-toggle="tab" href="#enviados-normales" role="tab" aria-controls="enviados-normales" aria-selected="true">Transferencias normales</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="enviados-devoluciones-tab" data-toggle="tab" href="#enviados-devoluciones" role="tab" aria-controls="enviados-devoluciones" aria-selected="false">Devoluciones</a>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="enviados-normales" role="tabpanel" aria-labelledby="enviados-normales-tab">
                     <div class="traspaso-list">
                         <div class="table-responsive traspasos-table-wrap">
                             <table class="table traspasos-table">
@@ -113,10 +121,9 @@
                             </table>
                         </div>
                     </div>
-                </div>
+                    </div>
 
-                <div class="col-md-6">
-                    <h5>Devoluciones</h5>
+                    <div class="tab-pane fade" id="enviados-devoluciones" role="tabpanel" aria-labelledby="enviados-devoluciones-tab">
                     <div class="traspaso-list">
                         <div class="table-responsive traspasos-table-wrap">
                             <table class="table traspasos-table">
@@ -159,15 +166,24 @@
                             </table>
                         </div>
                     </div>
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- Tab Recibidos -->
         <div class="tab-pane fade" id="recibidos" role="tabpanel">
-            <div class="row mt-3">
-                <div class="col-md-6">
-                    <h5>Transferencias Normales</h5>
+            <div class="traspasos-category-tabs mt-3">
+                <ul class="nav nav-tabs" id="recibidosCategoryTabs" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active" id="recibidos-normales-tab" data-toggle="tab" href="#recibidos-normales" role="tab" aria-controls="recibidos-normales" aria-selected="true">Transferencias normales</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="recibidos-devoluciones-tab" data-toggle="tab" href="#recibidos-devoluciones" role="tab" aria-controls="recibidos-devoluciones" aria-selected="false">Devoluciones</a>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="recibidos-normales" role="tabpanel" aria-labelledby="recibidos-normales-tab">
                     <div class="traspaso-list">
                         <div class="table-responsive traspasos-table-wrap">
                             <table class="table traspasos-table">
@@ -210,10 +226,9 @@
                             </table>
                         </div>
                     </div>
-                </div>
+                    </div>
 
-                <div class="col-md-6">
-                    <h5>Devoluciones</h5>
+                    <div class="tab-pane fade" id="recibidos-devoluciones" role="tabpanel" aria-labelledby="recibidos-devoluciones-tab">
                     <div class="traspaso-list">
                         <div class="table-responsive traspasos-table-wrap">
                             <table class="table traspasos-table">
@@ -255,6 +270,7 @@
                                 </tbody>
                             </table>
                         </div>
+                    </div>
                     </div>
                 </div>
             </div>
