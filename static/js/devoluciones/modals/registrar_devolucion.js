@@ -1,6 +1,43 @@
 document.addEventListener('DOMContentLoaded', function() {
     inicializarBuscadorProductoDevolucion();
+    inicializarPreviewFotoDevolucion();
 });
+
+function inicializarPreviewFotoDevolucion() {
+    const form = document.querySelector('#modalRegistrarDevolucion form');
+    const modal = document.getElementById('modalRegistrarDevolucion');
+    const inputFoto = document.getElementById('fotoDevolucion');
+    const imgPreview = document.getElementById('imgPreviewDevolucion');
+    const previewContainer = document.getElementById('previewFotoDevolucion');
+    const placeholder = document.getElementById('placeholderFotoDevolucion');
+    if (!form || !modal || !inputFoto || !imgPreview || !previewContainer || !placeholder) return;
+
+    const limpiarPreview = () => {
+        imgPreview.src = '';
+        previewContainer.style.display = 'none';
+        placeholder.style.display = 'flex';
+    };
+
+    inputFoto.addEventListener('change', function() {
+        if (!this.files || !this.files[0]) {
+            limpiarPreview();
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            imgPreview.src = event.target.result;
+            previewContainer.style.display = 'block';
+            placeholder.style.display = 'none';
+        };
+        reader.readAsDataURL(this.files[0]);
+    });
+
+    form.addEventListener('reset', limpiarPreview);
+    $(modal).on('hidden.bs.modal', function() {
+        form.reset();
+    });
+}
 
 function inicializarBuscadorProductoDevolucion() {
     const form = document.querySelector('#modalRegistrarDevolucion form');
