@@ -57,6 +57,22 @@
                         <label>Comentario</label>
                         <textarea class="form-control" name="comentario" rows="3" placeholder="Motivo de devolución o comentario..."></textarea>
                     </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-8">
+                            <label>Foto del producto devuelto (opcional)</label>
+                            <input type="file" class="form-control-file" name="foto" id="fotoDevolucion" accept="image/*">
+                            <small class="form-text text-muted">Adjunta una imagen del producto devuelto para referencia</small>
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label class="d-block">Vista previa</label>
+                            <div id="previewFotoDevolucion" class="preview-foto-container" style="display: none;">
+                                <img id="imgPreviewDevolucion" src="" alt="Vista previa" class="img-thumbnail" style="max-width: 120px; max-height: 120px;">
+                            </div>
+                            <div id="placeholderFotoDevolucion" class="preview-placeholder" style="width: 120px; height: 120px; border: 2px dashed #ddd; display: flex; align-items: center; justify-content: center; border-radius: 4px;">
+                                <i class="fas fa-image fa-2x text-muted"></i>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
