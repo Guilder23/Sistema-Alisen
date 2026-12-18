@@ -295,7 +295,9 @@ def reporte_traspasos(request):
     
     # Obtener todos los traspasos con sus relaciones
     traspasos = Traspaso.objects.select_related(
-        'origen', 'destino', 'creado_por', 'aceptado_por'
+        'origen', 'origen__tienda', 'origen__almacen', 'origen__deposito',
+        'destino', 'destino__tienda', 'destino__almacen', 'destino__deposito',
+        'creado_por', 'aceptado_por'
     ).prefetch_related('detalles').all()
     
     # Obtener filtros de la petición
@@ -315,7 +317,13 @@ def reporte_traspasos(request):
             Q(codigo__icontains=buscar) |
             Q(comentario__icontains=buscar) |
             Q(origen__nombre_ubicacion__icontains=buscar) |
-            Q(destino__nombre_ubicacion__icontains=buscar)
+            Q(destino__nombre_ubicacion__icontains=buscar) |
+            Q(origen__tienda__nombre__icontains=buscar) |
+            Q(origen__almacen__nombre__icontains=buscar) |
+            Q(origen__deposito__nombre__icontains=buscar) |
+            Q(destino__tienda__nombre__icontains=buscar) |
+            Q(destino__almacen__nombre__icontains=buscar) |
+            Q(destino__deposito__nombre__icontains=buscar)
         )
     
     if fecha_desde:

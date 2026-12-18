@@ -13,7 +13,7 @@
 {% if ubicacion_actual %}
 <div id="traspasos-config" 
      data-ubicacion-actual-id="{{ ubicacion_actual.id }}" 
-     data-ubicacion-actual-nombre="{{ ubicacion_actual.nombre_ubicacion|default:ubicacion_actual.usuario.username|escapejs }}">
+     data-ubicacion-actual-nombre="{{ ubicacion_actual.nombre_visible|escapejs }}">
 </div>
 {% endif %}
 
@@ -96,7 +96,7 @@
                         {% for traspaso in traspasos_enviados_normal %}
                         <tr>
                             <td class="traspaso-code">{{ traspaso.codigo }}</td>
-                            <td>{{ traspaso.destino }}</td>
+                            <td>{{ traspaso.destino.nombre_visible }}</td>
                             <td>{{ traspaso.detalles.count }}</td>
                             <td>{{ traspaso.fecha_creacion|date:"d/m/Y H:i" }}</td>
                             <td><span class="traspaso-estado traspaso-estado-{{ traspaso.estado|default:'secondary' }}">{{ traspaso.get_estado_display }}</span></td>
@@ -141,7 +141,7 @@
                         {% for traspaso in traspasos_enviados_devolucion %}
                         <tr class="devolucion-row">
                             <td class="traspaso-code">{{ traspaso.codigo }}</td>
-                            <td>{{ traspaso.destino }}</td>
+                            <td>{{ traspaso.destino.nombre_visible }}</td>
                             <td>{{ traspaso.detalles.count }}</td>
                             <td>{{ traspaso.fecha_creacion|date:"d/m/Y H:i" }}</td>
                             <td><span class="traspaso-estado traspaso-estado-{{ traspaso.estado|default:'secondary' }}">{{ traspaso.get_estado_display }}</span></td>
@@ -201,7 +201,7 @@
                         {% for traspaso in traspasos_recibidos_normal %}
                         <tr>
                             <td class="traspaso-code">{{ traspaso.codigo }}</td>
-                            <td>{{ traspaso.origen }}</td>
+                            <td>{{ traspaso.origen.nombre_visible }}</td>
                             <td>{{ traspaso.detalles.count }}</td>
                             <td>{{ traspaso.fecha_creacion|date:"d/m/Y H:i" }}</td>
                             <td><span class="traspaso-estado traspaso-estado-{{ traspaso.estado|default:'secondary' }}">{{ traspaso.get_estado_display }}</span></td>
@@ -246,7 +246,7 @@
                         {% for traspaso in traspasos_recibidos_devolucion %}
                         <tr class="devolucion-row">
                             <td class="traspaso-code">{{ traspaso.codigo }}</td>
-                            <td>{{ traspaso.origen }}</td>
+                            <td>{{ traspaso.origen.nombre_visible }}</td>
                             <td>{{ traspaso.detalles.count }}</td>
                             <td>{{ traspaso.fecha_creacion|date:"d/m/Y H:i" }}</td>
                             <td><span class="traspaso-estado traspaso-estado-{{ traspaso.estado|default:'secondary' }}">{{ traspaso.get_estado_display }}</span></td>
