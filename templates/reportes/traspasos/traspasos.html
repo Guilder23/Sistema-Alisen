@@ -173,7 +173,7 @@
                             <option value="">Todas las ubicaciones</option>
                             {% for ubicacion in ubicaciones_origen %}
                             <option value="{{ ubicacion.id }}" {% if origen_id == ubicacion.id|stringformat:"s" %}selected{% endif %}>
-                                {{ ubicacion.nombre_ubicacion }} ({{ ubicacion.get_rol_display }})
+                                {{ ubicacion.nombre_visible }} ({{ ubicacion.get_rol_display }})
                             </option>
                             {% endfor %}
                         </select>
@@ -187,7 +187,7 @@
                             <option value="">Todas las ubicaciones</option>
                             {% for ubicacion in ubicaciones_destino %}
                             <option value="{{ ubicacion.id }}" {% if destino_id == ubicacion.id|stringformat:"s" %}selected{% endif %}>
-                                {{ ubicacion.nombre_ubicacion }} ({{ ubicacion.get_rol_display }})
+                                {{ ubicacion.nombre_visible }} ({{ ubicacion.get_rol_display }})
                             </option>
                             {% endfor %}
                         </select>
@@ -281,7 +281,7 @@
                                     </span>
                                 {% endif %}
                                 <br>
-                                <small class="text-muted">{{ traspaso.origen.nombre_ubicacion|default:'-' }}</small>
+                                <small class="text-muted">{{ traspaso.origen.nombre_visible|default:'-' }}</small>
                             </div>
                         </td>
                         <td>
@@ -304,7 +304,7 @@
                                     </span>
                                 {% endif %}
                                 <br>
-                                <small class="text-muted">{{ traspaso.destino.nombre_ubicacion|default:'-' }}</small>
+                                <small class="text-muted">{{ traspaso.destino.nombre_visible|default:'-' }}</small>
                             </div>
                         </td>
                         <td class="text-center">

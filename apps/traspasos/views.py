@@ -32,19 +32,29 @@ def _asegurar_perfiles_deposito(almacen_id=None, tienda_id=None):
 
     for deposito in depositos:
         perfil_existente = PerfilUsuario.objects.filter(
-            rol='deposito',
-            tienda_id=deposito.tienda_id,
-            nombre_ubicacion=deposito.nombre,
+            deposito=deposito,
         ).order_by('id').first()
 
         if not perfil_existente:
             perfil_existente = PerfilUsuario.objects.filter(
                 rol='deposito',
-                usuario__username=f'deposito_auto_{deposito.id}'
+                tienda_id=deposito.tienda_id,
+                nombre_ubicacion=deposito.nombre,
+                deposito__isnull=True,
+            ).order_by('id').first()
+
+        if not perfil_existente:
+            perfil_existente = PerfilUsuario.objects.filter(
+                rol='deposito',
+                usuario__username=f'deposito_auto_{deposito.id}',
+                deposito__isnull=True,
             ).order_by('id').first()
 
         if perfil_existente:
             cambios = []
+            if perfil_existente.deposito_id != deposito.id:
+                perfil_existente.deposito = deposito
+                cambios.append('deposito')
             if perfil_existente.tienda_id != deposito.tienda_id:
                 perfil_existente.tienda_id = deposito.tienda_id
                 cambios.append('tienda')
@@ -71,6 +81,7 @@ def _asegurar_perfiles_deposito(almacen_id=None, tienda_id=None):
             rol='deposito',
             nombre_ubicacion=deposito.nombre,
             tienda_id=deposito.tienda_id,
+            deposito=deposito,
             ubicacion_relacionada=perfil_tienda,
             activo=True,
         )
@@ -81,9 +92,10 @@ def _origenes_validos_para_usuario(perfil_actual):
     if not perfil_actual:
         return PerfilUsuario.objects.none()
 
-    if perfil_actual.rol == 'tienda':
+    if perfil_actual.rol in ('tienda', 'deposito') and perfil_actual.tienda_id:
         _asegurar_perfiles_deposito(tienda_id=perfil_actual.tienda_id)
 
+    if perfil_actual.rol == 'tienda':
         origen_tienda = PerfilUsuario.objects.filter(
             rol='tienda',
             tienda_id=perfil_actual.tienda_id
@@ -153,6 +165,9 @@ def _misma_ubicacion_logica(perfil_actual, perfil_objetivo):
         if not perfil_actual.tienda_id or perfil_actual.tienda_id != perfil_objetivo.tienda_id:
             return False
 
+        if perfil_actual.deposito_id and perfil_objetivo.deposito_id:
+            return perfil_actual.deposito_id == perfil_objetivo.deposito_id
+
         nombre_actual = (perfil_actual.nombre_ubicacion or '').strip().lower()
         nombre_objetivo = (perfil_objetivo.nombre_ubicacion or '').strip().lower()
         if nombre_actual and nombre_objetivo:
@@ -202,6 +217,9 @@ def _filtro_misma_ubicacion(perfil, prefijo_campo):
 
     if perfil.rol == 'deposito':
         q = Q(**{campo_rol: 'deposito', f'{prefijo_campo}__tienda_id': perfil.tienda_id})
+        if perfil.deposito_id:
+            return q & Q(**{f'{prefijo_campo}__deposito_id': perfil.deposito_id})
+
         nombre = (perfil.nombre_ubicacion or '').strip()
         if nombre:
             q &= Q(**{f'{prefijo_campo}__nombre_ubicacion': nombre})
@@ -223,6 +241,10 @@ def _perfil_stock_objetivo(ubicacion):
 
     if ubicacion.rol == 'deposito':
         qs = PerfilUsuario.objects.filter(rol='deposito', tienda_id=ubicacion.tienda_id)
+        if ubicacion.deposito_id:
+            qs = qs.filter(deposito_id=ubicacion.deposito_id)
+            return qs.order_by('id').first() or ubicacion
+
         nombre = (ubicacion.nombre_ubicacion or '').strip()
         if nombre:
             qs = qs.filter(nombre_ubicacion=nombre)
@@ -247,14 +269,13 @@ def _destinos_validos_para_origen(origen):
 
     if origen.rol == 'almacen':
         _asegurar_perfiles_deposito(almacen_id=origen.almacen_id)
-        if origen.almacen_id:
-            destinos = PerfilUsuario.objects.filter(
-                Q(rol='tienda', tienda__almacen_id=origen.almacen_id)
-                | Q(rol='deposito', tienda__almacen_id=origen.almacen_id)
-                | Q(rol='deposito', ubicacion_relacionada__tienda__almacen_id=origen.almacen_id)
-            )
-        else:
-            destinos = PerfilUsuario.objects.filter(rol__in=['tienda', 'deposito'])
+        if not origen.almacen_id:
+            return destinos
+
+        destinos = PerfilUsuario.objects.filter(
+            Q(rol='tienda', tienda__almacen_id=origen.almacen_id)
+            | Q(rol='deposito', deposito__tienda__almacen_id=origen.almacen_id)
+        )
 
     elif origen.rol == 'tienda':
         _asegurar_perfiles_deposito(tienda_id=origen.tienda_id)
@@ -381,6 +402,10 @@ def listar_traspasos(request):
     
     # Obtener ubicación actual del usuario
     ubicacion_actual = request.user.perfil if hasattr(request.user, 'perfil') else None
+    if ubicacion_actual and ubicacion_actual.rol == 'almacen':
+        _asegurar_perfiles_deposito(almacen_id=ubicacion_actual.almacen_id)
+    elif ubicacion_actual and ubicacion_actual.tienda_id:
+        _asegurar_perfiles_deposito(tienda_id=ubicacion_actual.tienda_id)
     
     # Traspasos enviados/recibidos por la misma ubicación lógica (no solo el usuario puntual)
     filtro_enviados = _filtro_misma_ubicacion(ubicacion_actual, 'origen')
@@ -391,8 +416,18 @@ def listar_traspasos(request):
         filtro_enviados = filtro_enviados | Q(origen__rol='deposito', origen__tienda_id=ubicacion_actual.tienda_id)
         filtro_recibidos = filtro_recibidos | Q(destino__rol='deposito', destino__tienda_id=ubicacion_actual.tienda_id)
 
-    traspasos_enviados = Traspaso.objects.filter(filtro_enviados).distinct()
-    traspasos_recibidos = Traspaso.objects.filter(filtro_recibidos).distinct()
+    relaciones_ubicaciones = (
+        'origen__tienda',
+        'origen__almacen',
+        'origen__deposito',
+        'origen__usuario',
+        'destino__tienda',
+        'destino__almacen',
+        'destino__deposito',
+        'destino__usuario',
+    )
+    traspasos_enviados = Traspaso.objects.filter(filtro_enviados).select_related(*relaciones_ubicaciones).distinct()
+    traspasos_recibidos = Traspaso.objects.filter(filtro_recibidos).select_related(*relaciones_ubicaciones).distinct()
     
     # Separar por tipo
     traspasos_enviados_normal = traspasos_enviados.filter(tipo='normal')
@@ -428,6 +463,7 @@ def crear_traspaso(request):
                 tipo = data.get('tipo', 'normal')
                 origen_id = data.get('origen')
                 destino_id = data.get('destino')
+                tipo_destino = data.get('tipo_destino')
                 comentario = data.get('comentario', '')
                 productos_data = data.get('productos', [])
                 
@@ -438,6 +474,7 @@ def crear_traspaso(request):
                 tipo = request.POST.get('tipo', 'normal')
                 origen_id = request.POST.get('origen')
                 destino_id = request.POST.get('destino')
+                tipo_destino = request.POST.get('tipo_destino')
                 comentario = request.POST.get('comentario', '')
                 productos_ids = request.POST.getlist('producto_id')
                 productos_cantidades = request.POST.getlist('cantidad')
@@ -475,6 +512,12 @@ def crear_traspaso(request):
                     return JsonResponse({'status': 'error', 'message': 'Destino no válido para este origen'}, status=400)
             except (ValueError, TypeError):
                 return JsonResponse({'status': 'error', 'message': 'ID de destino inválido'}, status=400)
+
+            if tipo_destino and destino.rol != tipo_destino:
+                return JsonResponse({
+                    'status': 'error',
+                    'message': 'El destino seleccionado no corresponde al tipo indicado',
+                }, status=400)
             
             # Crear traspaso y detalles
             with transaction.atomic():
@@ -517,7 +560,7 @@ def crear_traspaso(request):
                         delta=-cantidad_int,
                         tipo_movimiento='traspaso_creado',
                         referencia=codigo,
-                        comentario=f'Stock reservado para traspaso hacia {destino.nombre_ubicacion or destino.usuario.username}'
+                        comentario=f'Stock reservado para traspaso hacia {destino.nombre_visible}'
                     )
             
             return JsonResponse({'status': 'success', 'message': 'Traspaso creado correctamente', 'id': traspaso.id})
@@ -589,7 +632,7 @@ def cambiar_estado_traspaso(request, id):
                         delta=detalle.cantidad,
                         tipo_movimiento='traspaso_recibido',
                         referencia=traspaso.codigo,
-                        comentario=f'Traspaso recibido desde {traspaso.origen.nombre_ubicacion or traspaso.origen.usuario.username}'
+                        comentario=f'Traspaso recibido desde {traspaso.origen.nombre_visible}'
                     )
             
             traspaso.estado = 'recibido'
@@ -691,8 +734,8 @@ def generar_pdf_traspaso(request, id):
     info_text = []
     info_text.append(Paragraph('<b>Código:</b> ' + str(traspaso.codigo), value_style))
     info_text.append(Paragraph('<b>Fecha:</b> ' + f'{fecha} {hora}', value_style))
-    info_text.append(Paragraph('<b>Origen:</b> ' + str(traspaso.origen), value_style))
-    info_text.append(Paragraph('<b>Destino:</b> ' + str(traspaso.destino), value_style))
+    info_text.append(Paragraph('<b>Origen:</b> ' + traspaso.origen.nombre_visible, value_style))
+    info_text.append(Paragraph('<b>Destino:</b> ' + traspaso.destino.nombre_visible, value_style))
     info_text.append(Paragraph('<b>Estado:</b> ' + traspaso.get_estado_display(), value_style))
     info_text.append(Paragraph('<b>Tipo:</b> ' + traspaso.get_tipo_display(), value_style))
     
@@ -823,8 +866,8 @@ def generar_pdf_traspaso(request, id):
 
     firma_table = Table([
         [firma_line, firma_line],
-        [Paragraph(f'{traspaso.origen}', ParagraphStyle('FirmaTitulo', parent=styles['Normal'], fontSize=10, textColor=colors.HexColor('#1f2937'), fontName='Helvetica-Bold', alignment=TA_CENTER)),
-         Paragraph(f'{traspaso.destino}', ParagraphStyle('FirmaTitulo', parent=styles['Normal'], fontSize=10, textColor=colors.HexColor('#1f2937'), fontName='Helvetica-Bold', alignment=TA_CENTER))],
+        [Paragraph(traspaso.origen.nombre_visible, ParagraphStyle('FirmaTitulo', parent=styles['Normal'], fontSize=10, textColor=colors.HexColor('#1f2937'), fontName='Helvetica-Bold', alignment=TA_CENTER)),
+         Paragraph(traspaso.destino.nombre_visible, ParagraphStyle('FirmaTitulo', parent=styles['Normal'], fontSize=10, textColor=colors.HexColor('#1f2937'), fontName='Helvetica-Bold', alignment=TA_CENTER))],
         [firma_label, firma_label],
     ], colWidths=[3.4*inch, 3.4*inch], hAlign='LEFT')
 
@@ -917,22 +960,16 @@ def obtener_origenes_traspaso(request):
     """Obtener orígenes disponibles para el usuario actual."""
     try:
         ubicacion_actual = request.user.perfil if hasattr(request.user, 'perfil') else None
-        origenes = _origenes_validos_para_usuario(ubicacion_actual).select_related('tienda', 'almacen', 'usuario')
+        origenes = _origenes_validos_para_usuario(ubicacion_actual).select_related(
+            'tienda', 'almacen', 'deposito', 'usuario'
+        )
 
         data = []
         for origen in origenes:
-            nombre = origen.nombre_ubicacion
-            if not nombre and origen.tienda:
-                nombre = origen.tienda.nombre
-            if not nombre and origen.almacen:
-                nombre = origen.almacen.nombre
-            if not nombre and origen.usuario:
-                nombre = origen.usuario.username
-
             data.append({
                 'id': origen.id,
                 'rol': origen.rol,
-                'nombre_ubicacion': nombre or 'Sin nombre',
+                'nombre_ubicacion': origen.nombre_visible,
             })
 
         return JsonResponse(data, safe=False)
@@ -952,7 +989,9 @@ def obtener_destinos_traspaso(request):
         else:
             origen = ubicacion_actual
 
-        destinos = _destinos_validos_para_origen(origen).select_related('tienda', 'almacen', 'usuario')
+        destinos = _destinos_validos_para_origen(origen).select_related(
+            'tienda', 'almacen', 'deposito', 'usuario'
+        )
 
         data = []
         destinos_unicos = {}
@@ -973,15 +1012,7 @@ def obtener_destinos_traspaso(request):
             return f"{destino_obj.rol}:{destino_obj.id}"
 
         for destino in destinos:
-            nombre = destino.nombre_ubicacion
-            if not nombre and destino.tienda:
-                nombre = destino.tienda.nombre
-            if not nombre and destino.almacen:
-                nombre = destino.almacen.nombre
-            if not nombre and destino.usuario:
-                nombre = destino.usuario.username
-
-            nombre_resuelto = nombre or 'Sin nombre'
+            nombre_resuelto = destino.nombre_visible
             clave = clave_destino(destino, nombre_resuelto)
 
             if clave not in destinos_unicos:
@@ -1036,8 +1067,8 @@ def obtener_detalle_traspaso(request, id):
             creado_por_nombre = traspaso.creado_por.get_full_name() or traspaso.creado_por.username
         
         # Obtener nombres de ubicaciones
-        origen_nombre = traspaso.origen.nombre_ubicacion or 'Sin nombre'
-        destino_nombre = traspaso.destino.nombre_ubicacion or 'Sin nombre'
+        origen_nombre = traspaso.origen.nombre_visible
+        destino_nombre = traspaso.destino.nombre_visible
         
         # Preparar respuesta
         data = {

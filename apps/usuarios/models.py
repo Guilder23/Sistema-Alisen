@@ -18,6 +18,13 @@ class PerfilUsuario(models.Model):
     # Relaciones a almacenes y tiendas
     almacen = models.ForeignKey('almacenes.Almacen', on_delete=models.SET_NULL, null=True, blank=True, related_name='usuarios')
     tienda = models.ForeignKey('tiendas.Tienda', on_delete=models.SET_NULL, null=True, blank=True, related_name='usuarios')
+    deposito = models.ForeignKey(
+        'depositos.Deposito',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='perfiles_usuario',
+    )
     
     encargado = models.CharField(max_length=200, blank=True, null=True)
     telefono = models.CharField(max_length=20, blank=True, null=True)
@@ -48,3 +55,16 @@ class PerfilUsuario(models.Model):
     def __str__(self):
         nombre_usuario = self.usuario.username if self.usuario else (self.nombre_ubicacion or 'Sin usuario')
         return f"{nombre_usuario} - {self.get_rol_display()}"
+
+    @property
+    def nombre_visible(self):
+        """Retorna el nombre vigente de la ubicación asociada al perfil."""
+        if self.rol == 'tienda' and self.tienda_id:
+            return self.tienda.nombre
+        if self.rol == 'almacen' and self.almacen_id:
+            return self.almacen.nombre
+        if self.rol == 'deposito' and self.deposito_id:
+            return self.deposito.nombre
+        if self.nombre_ubicacion:
+            return self.nombre_ubicacion
+        return self.usuario.username if self.usuario_id else 'Sin nombre'

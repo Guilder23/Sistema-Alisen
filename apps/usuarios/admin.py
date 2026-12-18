@@ -8,7 +8,7 @@ class PerfilUsuarioAdmin(admin.ModelAdmin):
     search_fields = ['nombre_ubicacion', 'encargado', 'usuario__username']
     list_per_page = 20
     fields = (
-        'usuario', 'rol', 'nombre_ubicacion', 'almacen', 'tienda',
+        'usuario', 'rol', 'nombre_ubicacion', 'almacen', 'tienda', 'deposito',
         'comision', 'encargado', 'telefono', 'direccion', 'activo',
         'ubicacion_relacionada', 'creado_por',
     )

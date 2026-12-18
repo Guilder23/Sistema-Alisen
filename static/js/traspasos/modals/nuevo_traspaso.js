@@ -225,11 +225,16 @@ function cargarDestinosPorOrigen(origenId) {
         .then(data => {
             traspasoConfig.destinosDisponibles = Array.isArray(data) ? data : [];
             const tipos = [...new Set(traspasoConfig.destinosDisponibles.filter(d => d.rol).map(d => d.rol))];
+            const nombresTipos = {
+                almacen: 'Almacén',
+                tienda: 'Tienda',
+                deposito: 'Depósito'
+            };
 
             tipos.forEach(t => {
                 const opt = document.createElement('option');
                 opt.value = t;
-                opt.textContent = t.charAt(0).toUpperCase() + t.slice(1);
+                opt.textContent = nombresTipos[t] || t;
                 selectTipo.appendChild(opt);
             });
 
@@ -473,6 +478,7 @@ function finalizarTraspaso() {
         tipo: document.getElementById('tipoTraspaso').value,
         origen: document.getElementById('origenTraspaso').value,
         destino: document.getElementById('destino').value,
+        tipo_destino: document.getElementById('tipoDestino').value,
         comentario: document.getElementById('comentario').value,
         productos: traspasoConfig.productosSeleccionados.map(p => ({
             id: p.id,
